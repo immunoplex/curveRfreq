@@ -59,7 +59,7 @@ low end is under-weighted (LLOQ rises; “losing the low responses”).
   [`predict_samples_freq()`](https://immunoplex.github.io/curveRfreq/reference/predict_samples_freq.md)
   gain `noise`.
 - Constant noise reproduces 0.5.2 (reference test unchanged).
-- Requires curveRcore 0.8.0 (development version 0.7.1.9000).
+- Requires curveRcore 0.8.0.
 
 ## curveRfreq 0.5.2
 
