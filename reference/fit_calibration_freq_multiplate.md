@@ -28,6 +28,10 @@ fit_calibration_freq_multiplate(
   decision_cutoff = NULL,
   n_interval_draws = 1000L,
   interval_seed = NULL,
+  noise_model = "constant",
+  noise_params = NULL,
+  response_adjustment = NULL,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 ```
@@ -114,6 +118,34 @@ fit_calibration_freq_multiplate(
 
   Integer or NULL. When set, curve `i` uses `interval_seed + i`, so
   curves get distinct but reproducible streams.
+
+- noise_model:
+
+  Character. `"constant"` (default) or `"add_prop"`; see
+  [`fit_calibration_freq()`](https://immunoplex.github.io/curveRfreq/reference/fit_calibration_freq.md).
+  With `"add_prop"`, `sigma_add` and `cv` are pooled across all fitted
+  curves by
+  [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md)
+  (unless `noise_params` is given) and every curve is fitted with them.
+
+- noise_params:
+
+  List `sigma_add`, `cv` or NULL (estimate).
+
+- response_adjustment:
+
+  List from
+  [`curveRcore::compute_response_adjustment()`](https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html)
+  for the whole fit group, or NULL; passed to every curve.
+
+- sigma_add_floor:
+
+  Numeric or NULL. Lower bound for the pooled `sigma_add` (raw response
+  units), usually
+  [`blank_noise_floor()`](https://immunoplex.github.io/curveRfreq/reference/blank_noise_floor.md)
+  of the group's raw blank wells. Passed to
+  [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md);
+  recorded in `meta$noise_params`. NULL (default): no floor.
 
 - verbose:
 

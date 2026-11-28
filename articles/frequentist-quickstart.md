@@ -258,59 +258,63 @@ mp <- fit_calibration_freq_multiplate(
 #> Waiting for profiling to be done...
 #> [detection_limits] curve_id=3  LLOD_resp=1.912  ULOD_resp=4.3  MDC=[-1.624, 1.285]  RDL=[-1.611, 0.9333]
 #> [4/6] curve_id=4
-#> [constraints] scale=high, dr=4.483, slope=[0.100,2.000], g=[0.50,5.00]
+#> [constraints] scale=high, dr=7.483, slope=[0.100,2.000], g=[0.50,5.00]
 #> 
 #>  Trying model: logistic4
-#>   ✓ logistic4 converged (AIC=-4.17)
+#>   ✓ logistic4 converged (AIC=36.46)
 #> 
 #>  Trying model: gompertz4
-#>   ✓ gompertz4 converged (AIC=-1.58)
-#>   [eligibility] logistic4      ✗ ineligible
-#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
-#>   [eligibility] gompertz4      ✗ ineligible
-#>     gate rel_se           c: rel_se=44.29
-#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
-#>   [selection] best = logistic4 [fallback]
-#> Waiting for profiling to be done...
-#> [detection_limits] curve_id=4  LLOD_resp=0.133  ULOD_resp=4.338  MDC=[-1.158, 2.04]  RDL=[-1.12, 1.608]
-#> [5/6] curve_id=5
-#> [constraints] scale=high, dr=4.422, slope=[0.100,2.000], g=[0.50,5.00]
-#> 
-#>  Trying model: logistic4
-#>   ✓ logistic4 converged (AIC=4.28)
-#> 
-#>  Trying model: gompertz4
-#>   ✓ gompertz4 converged (AIC=-0.62)
-#>   [eligibility] logistic4      ✗ ineligible
-#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
-#>   [eligibility] gompertz4      ✗ ineligible
-#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
-#>   [selection] best = gompertz4 [fallback]
-#> Waiting for profiling to be done...
-#> [detection_limits] curve_id=5  LLOD_resp=0.190  ULOD_resp=4.229  MDC=[-0.5996, 1.928]  RDL=[-0.5841, 1.485]
-#> [6/6] curve_id=6
-#> [constraints] scale=high, dr=4.444, slope=[0.100,2.000], g=[0.50,5.00]
-#> 
-#>  Trying model: logistic4
-#>   ✓ logistic4 converged (AIC=18.69)
-#> 
-#>  Trying model: gompertz4
-#>   ✓ gompertz4 converged (AIC=16.92)
+#>   ✓ gompertz4 converged (AIC=37.03)
 #>   [eligibility] logistic4      ✗ ineligible
 #>     gate at_bound         a at upper bound
 #>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
 #>   [eligibility] gompertz4      ✗ ineligible
-#>     gate at_bound         a at upper bound; b at upper bound
+#>     gate at_bound         a at upper bound
+#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
+#>   [selection] best = logistic4 [fallback]
+#> Waiting for profiling to be done...
+#> [compute_detection_limits] curve_id=4 ULOD <= LLOD; ULOD set to NA
+#> [detection_limits] curve_id=4  LLOD_resp=3.706  ULOD_resp=NA  MDC=[1.14, NA]  RDL=[NA, NA]
+#> [5/6] curve_id=5
+#> [constraints] scale=high, dr=7.423, slope=[0.100,2.000], g=[0.50,5.00]
+#> 
+#>  Trying model: logistic4
+#>   ✓ logistic4 converged (AIC=18.4)
+#> 
+#>  Trying model: gompertz4
+#>   ✓ gompertz4 converged (AIC=16.47)
+#>   [eligibility] logistic4      ✗ ineligible
+#>     gate at_bound         a at lower bound
+#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
+#>   [eligibility] gompertz4      ✗ ineligible
+#>     gate at_bound         a at lower bound
 #>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
 #>   [selection] best = gompertz4 [fallback]
 #> Waiting for profiling to be done...
+#> [compute_detection_limits] curve_id=5 ULOD <= LLOD; ULOD set to NA
 #>   [warning] NaNs produced
 #>   [warning] NaNs produced
-#>   [warning] NaNs produced
-#>   [warning] NaNs produced
-#>   [warning] NaNs produced
-#>   [warning] NaNs produced
-#> [detection_limits] curve_id=6  LLOD_resp=0.992  ULOD_resp=3.815  MDC=[-0.1745, 1.098]  RDL=[-0.1337, 0.7864]
+#> [detection_limits] curve_id=5  LLOD_resp=13.904  ULOD_resp=NA  MDC=[NA, NA]  RDL=[NA, NA]
+#> [6/6] curve_id=6
+#> [constraints] scale=high, dr=7.444, slope=[0.100,2.000], g=[0.50,5.00]
+#> 
+#>  Trying model: logistic4
+#>   ✓ logistic4 converged (AIC=44.11)
+#> 
+#>  Trying model: gompertz4
+#>   ✓ gompertz4 converged (AIC=44.61)
+#>   [eligibility] logistic4      ✗ ineligible
+#>     gate at_bound         a at upper bound
+#>     gate rel_se           c: rel_se=15.37
+#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
+#>   [eligibility] gompertz4      ✗ ineligible
+#>     gate at_bound         a at upper bound; d at upper bound
+#>     gate rel_se           a: rel_se=10.24; b: rel_se=5.36; c: rel_se=49.71
+#>     gate dynamic_range    dynamic range = 0 log10 (need >= 0.5)
+#>   [selection] best = logistic4 [fallback]
+#> Waiting for profiling to be done...
+#> [compute_detection_limits] curve_id=6 ULOD <= LLOD; ULOD set to NA
+#> [detection_limits] curve_id=6  LLOD_resp=15.880  ULOD_resp=NA  MDC=[NA, NA]  RDL=[NA, NA]
 ```
 
 #### Argument reference
@@ -1104,7 +1108,7 @@ ggplot(all_samples_pred,
        colour = "pcov_pass",
        title = "Back-calculated concentrations — all curves") +
   theme_bw(base_size = 12)
-#> Warning: Removed 7 rows containing missing values or values outside the scale range
+#> Warning: Removed 1 row containing missing values or values outside the scale range
 #> (`geom_point()`).
 ```
 
@@ -1130,7 +1134,7 @@ components are:
 cr1 <- mp$plates[["1"]]
 str(cr1, max.level = 1)
 #> List of 10
-#>  $ meta            :List of 15
+#>  $ meta            :List of 18
 #>  $ ensemble        :List of 2
 #>  $ selection       :List of 8
 #>  $ grid            :'data.frame':    200 obs. of  12 variables:
@@ -1229,7 +1233,7 @@ wraps results in a `calibration_result_multiplate` object:
 
 str(mp, max.level = 1)
 #> List of 3
-#>  $ meta      :List of 11
+#>  $ meta      :List of 15
 #>  $ plates    :List of 6
 #>  $ population: NULL
 #>  - attr(*, "class")= chr [1:2] "calibration_result_multiplate" "list"
@@ -1249,20 +1253,20 @@ Two helper functions operate on `calibration_result_multiplate` objects:
 # One row per curve: best model, parameters, fit statistics
 tbl <- summary_table(mp)
 print(tbl[, c("curve_id", "best_model", "converged", "aic", "a", "b", "c", "d")])
-#>   curve_id best_model converged         aic           a         b          c
-#> 1        1  logistic4      TRUE -27.7643473  1.62479874 0.5054454 -0.5903620
-#> 2        2  logistic4      TRUE -19.1687882  1.04897855 0.5884898 -0.7908089
-#> 3        3  logistic4      TRUE -24.7379571  1.54079238 0.5074881 -0.6672782
-#> 4        4  logistic4      TRUE  -4.1681595 -0.33551913 0.6232312  0.2475139
-#> 5        5  gompertz4      TRUE  -0.6238382 -0.06969946 1.4938193  0.1063683
-#> 6        6  gompertz4      TRUE  16.9190343  0.44440821 2.0000000  0.1649602
+#>   curve_id best_model converged       aic         a         b          c
+#> 1        1  logistic4      TRUE -27.76435  1.624799 0.5054454 -0.5903620
+#> 2        2  logistic4      TRUE -19.16879  1.048979 0.5884898 -0.7908089
+#> 3        3  logistic4      TRUE -24.73796  1.540792 0.5074881 -0.6672782
+#> 4        4  logistic4      TRUE  36.45760 -2.251721 0.6735180 -0.1502105
+#> 5        5  gompertz4      TRUE  16.47230 -6.711261 0.7820374 -1.5152117
+#> 6        6  logistic4      TRUE  44.10679 -2.255585 1.1419203  0.1483165
 #>          d
 #> 1 4.350144
 #> 2 4.322849
 #> 3 4.358659
-#> 4 4.600872
-#> 5 4.520710
-#> 6 4.378936
+#> 4 4.584075
+#> 5 4.890978
+#> 6 5.487233
 ```
 
 ``` r

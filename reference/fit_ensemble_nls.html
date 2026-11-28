@@ -13,7 +13,7 @@ converged = FALSE in the output."><meta property="og:image" content="https://imm
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@ converged = FALSE in the output."><meta property="og:image" content="https://imm
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Fit Ensemble of NLS Models for One Plate</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/R/fit_one_plate.R" class="external-link"><code>R/fit_one_plate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/fit_one_plate.R" class="external-link"><code>R/fit_one_plate.R</code></a></small>
       <div class="d-none name"><code>fit_ensemble_nls.Rd</code></div>
     </div>
 
@@ -54,6 +54,8 @@ failures gracefully — a model that fails to converge gets
 <span>  <span class="va">formulas</span>,</span>
 <span>  <span class="va">model_constraints</span>,</span>
 <span>  <span class="va">start_lists</span>,</span>
+<span>  noise <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  max_irls <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -79,6 +81,20 @@ by <code><a href="https://immunoplex.github.io/curveRcore/reference/preprocess_s
 <dd><p>Named list from <code><a href="generate_start_lists.html">generate_start_lists()</a></code>.</p></dd>
 
 
+<dt id="arg-noise">noise<a class="anchor" aria-label="anchor" href="#arg-noise"></a></dt>
+<dd><p>List or NULL. <code>NULL</code> (default) fits unweighted (constant noise
+on the fitting scale). A list <code>noise_model = "add_prop"</code>, <code>sigma_add</code>,
+<code>cv</code>, <code>is_log_response</code> fits each model by iteratively reweighted least
+squares: weights <code>1 / noise_sd(mu)^2</code> from the model's own fitted means
+(<code><a href="https://immunoplex.github.io/curveRcore/reference/noise_sd.html" class="external-link">curveRcore::noise_sd()</a></code>), refitted until the coefficients settle (at most
+<code>max_irls</code> refits). AIC/BIC then come from the Gaussian likelihood with
+those SDs (see <code><a href="ensemble_ic.html">ensemble_ic()</a></code>).</p></dd>
+
+
+<dt id="arg-max-irls">max_irls<a class="anchor" aria-label="anchor" href="#arg-max-irls"></a></dt>
+<dd><p>Integer. Maximum reweighting refits per model. Default 5.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical.</p></dd>
 
@@ -96,6 +112,12 @@ by <code><a href="https://immunoplex.github.io/curveRcore/reference/preprocess_s
 
 <dt>aic</dt>
 <dd><p>Numeric (Inf if failed).</p></dd>
+
+<dt>bic, log_lik</dt>
+<dd><p>Numeric (NA if failed).</p></dd>
+
+<dt>weights</dt>
+<dd><p>Final weights (NULL when unweighted).</p></dd>
 
 <dt>data</dt>
 <dd><p>The data used for fitting.</p></dd>

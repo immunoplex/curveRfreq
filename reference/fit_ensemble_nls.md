@@ -13,6 +13,8 @@ fit_ensemble_nls(
   formulas,
   model_constraints,
   start_lists,
+  noise = NULL,
+  max_irls = 5L,
   verbose = FALSE
 )
 ```
@@ -39,6 +41,22 @@ fit_ensemble_nls(
   Named list from
   [`generate_start_lists()`](https://immunoplex.github.io/curveRfreq/reference/generate_start_lists.md).
 
+- noise:
+
+  List or NULL. `NULL` (default) fits unweighted (constant noise on the
+  fitting scale). A list `noise_model = "add_prop"`, `sigma_add`, `cv`,
+  `is_log_response` fits each model by iteratively reweighted least
+  squares: weights `1 / noise_sd(mu)^2` from the model's own fitted
+  means
+  ([`curveRcore::noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.html)),
+  refitted until the coefficients settle (at most `max_irls` refits).
+  AIC/BIC then come from the Gaussian likelihood with those SDs (see
+  [`ensemble_ic()`](https://immunoplex.github.io/curveRfreq/reference/ensemble_ic.md)).
+
+- max_irls:
+
+  Integer. Maximum reweighting refits per model. Default 5.
+
 - verbose:
 
   Logical.
@@ -62,6 +80,14 @@ A named list (one element per model) of lists with:
 - aic:
 
   Numeric (Inf if failed).
+
+- bic, log_lik:
+
+  Numeric (NA if failed).
+
+- weights:
+
+  Final weights (NULL when unweighted).
 
 - data:
 

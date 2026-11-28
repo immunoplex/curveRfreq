@@ -13,7 +13,7 @@ predictions with propagated uncertainty."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@ predictions with propagated uncertainty."><meta property="og:image" content="htt
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Fit a Frequentist Calibration Curve (Single Curve)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/R/fit_calibration.R" class="external-link"><code>R/fit_calibration.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/fit_calibration.R" class="external-link"><code>R/fit_calibration.R</code></a></small>
       <div class="d-none name"><code>fit_calibration_freq.Rd</code></div>
     </div>
 
@@ -72,6 +72,10 @@ predictions with propagated uncertainty.</p>
 <span>  decision_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_interval_draws <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  interval_seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  noise_model <span class="op">=</span> <span class="st">"constant"</span>,</span>
+<span>  noise_params <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  response_adjustment <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sigma_add_floor <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -187,6 +191,36 @@ predictive interval / probability columns. Default 1000; 0 disables.</p></dd>
 <dt id="arg-interval-seed">interval_seed<a class="anchor" aria-label="anchor" href="#arg-interval-seed"></a></dt>
 <dd><p>Integer or NULL. Seed for those draws (the global RNG
 is never changed).</p></dd>
+
+
+<dt id="arg-noise-model">noise_model<a class="anchor" aria-label="anchor" href="#arg-noise-model"></a></dt>
+<dd><p>Character. <code>"constant"</code> (default; unweighted fit, one
+residual SD <code>sigma_resid</code> on the fitting scale) or <code>"add_prop"</code> (additive</p><ul><li><p>proportional noise, \(\sigma^2 = \sigma_{add}^2 + (CV \mu)^2\) on the
+raw mean; see <code><a href="https://immunoplex.github.io/curveRcore/reference/noise_sd.html" class="external-link">curveRcore::noise_sd()</a></code>). With <code>"add_prop"</code> each model is
+fitted by iteratively reweighted least squares, AIC comes from the
+matching Gaussian likelihood (<code><a href="ensemble_ic.html">ensemble_ic()</a></code>), and the precision profile
+and samples use the SD at each response.</p></li>
+</ul></dd>
+
+
+<dt id="arg-noise-params">noise_params<a class="anchor" aria-label="anchor" href="#arg-noise-params"></a></dt>
+<dd><p>List <code>sigma_add</code>, <code>cv</code> or NULL. The pooled noise terms
+of the fit group (from <code><a href="estimate_group_noise.html">estimate_group_noise()</a></code>, as
+<code><a href="fit_calibration_freq_multiplate.html">fit_calibration_freq_multiplate()</a></code> passes them). NULL with <code>"add_prop"</code>
+estimates them from this curve alone.</p></dd>
+
+
+<dt id="arg-response-adjustment">response_adjustment<a class="anchor" aria-label="anchor" href="#arg-response-adjustment"></a></dt>
+<dd><p>List from <code><a href="https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html" class="external-link">curveRcore::compute_response_adjustment()</a></code>
+(<code>preprocess_standards()$response_adjustment</code>) or NULL. Applied to the
+samples so they share the standards' response axis (blank value, offset for
+values &lt;= 0); recorded in <code>meta$response_offset</code>. NULL keeps the legacy
+sample transform.</p></dd>
+
+
+<dt id="arg-sigma-add-floor">sigma_add_floor<a class="anchor" aria-label="anchor" href="#arg-sigma-add-floor"></a></dt>
+<dd><p>Numeric or NULL. Lower bound for <code>sigma_add</code> when it
+is estimated here (see <code><a href="blank_noise_floor.html">blank_noise_floor()</a></code>). Default NULL.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>

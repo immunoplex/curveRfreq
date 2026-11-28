@@ -11,7 +11,7 @@ uncertainty via the delta method to get se_concentration and pcov."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ uncertainty via the delta method to get se_concentration and pcov."><meta proper
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Predict Concentration for Test Samples</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/R/predict_samples.R" class="external-link"><code>R/predict_samples.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/predict_samples.R" class="external-link"><code>R/predict_samples.R</code></a></small>
       <div class="d-none name"><code>predict_samples_freq.Rd</code></div>
     </div>
 
@@ -54,6 +54,8 @@ uncertainty via the delta method to get <code>se_concentration</code> and <code>
 <span>  fixed_a <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  is_log_response <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  se_response <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  noise <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  response_adjustment <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cv_x_max <span class="op">=</span> <span class="fl">150</span>,</span>
 <span>  pcov_threshold <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  is_log_independent <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -99,6 +101,19 @@ column and <code>dilution</code>.</p></dd>
 <dt id="arg-se-response">se_response<a class="anchor" aria-label="anchor" href="#arg-se-response"></a></dt>
 <dd><p>Numeric. Residual SE on the fitting scale.
 Typically <code>summary(fit)$sigma</code>. Default 0.</p></dd>
+
+
+<dt id="arg-noise">noise<a class="anchor" aria-label="anchor" href="#arg-noise"></a></dt>
+<dd><p>List or NULL. Additive + proportional noise terms (see
+<code><a href="predict_grid_freq.html">predict_grid_freq()</a></code>). When given, each sample's response SD is
+<code><a href="https://immunoplex.github.io/curveRcore/reference/noise_sd.html" class="external-link">curveRcore::noise_sd()</a></code> at its observed response (the proxy for its
+mean) and <code>se_response</code> is ignored.</p></dd>
+
+
+<dt id="arg-response-adjustment">response_adjustment<a class="anchor" aria-label="anchor" href="#arg-response-adjustment"></a></dt>
+<dd><p>List from <code><a href="https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html" class="external-link">curveRcore::compute_response_adjustment()</a></code>
+or NULL. Puts the samples on the standards' response axis (blank value,
+offset for values &lt;= 0). NULL keeps the legacy transform.</p></dd>
 
 
 <dt id="arg-cv-x-max">cv_x_max<a class="anchor" aria-label="anchor" href="#arg-cv-x-max"></a></dt>

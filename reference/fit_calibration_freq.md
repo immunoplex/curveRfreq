@@ -31,6 +31,10 @@ fit_calibration_freq(
   decision_cutoff = NULL,
   n_interval_draws = 1000L,
   interval_seed = NULL,
+  noise_model = "constant",
+  noise_params = NULL,
+  response_adjustment = NULL,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 ```
@@ -142,6 +146,45 @@ fit_calibration_freq(
 
   Integer or NULL. Seed for those draws (the global RNG is never
   changed).
+
+- noise_model:
+
+  Character. `"constant"` (default; unweighted fit, one residual SD
+  `sigma_resid` on the fitting scale) or `"add_prop"` (additive
+
+  - proportional noise, \\\sigma^2 = \sigma\_{add}^2 + (CV \mu)^2\\ on
+    the raw mean; see
+    [`curveRcore::noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.html)).
+    With `"add_prop"` each model is fitted by iteratively reweighted
+    least squares, AIC comes from the matching Gaussian likelihood
+    ([`ensemble_ic()`](https://immunoplex.github.io/curveRfreq/reference/ensemble_ic.md)),
+    and the precision profile and samples use the SD at each response.
+
+- noise_params:
+
+  List `sigma_add`, `cv` or NULL. The pooled noise terms of the fit
+  group (from
+  [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md),
+  as
+  [`fit_calibration_freq_multiplate()`](https://immunoplex.github.io/curveRfreq/reference/fit_calibration_freq_multiplate.md)
+  passes them). NULL with `"add_prop"` estimates them from this curve
+  alone.
+
+- response_adjustment:
+
+  List from
+  [`curveRcore::compute_response_adjustment()`](https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html)
+  (`preprocess_standards()$response_adjustment`) or NULL. Applied to the
+  samples so they share the standards' response axis (blank value,
+  offset for values \<= 0); recorded in `meta$response_offset`. NULL
+  keeps the legacy sample transform.
+
+- sigma_add_floor:
+
+  Numeric or NULL. Lower bound for `sigma_add` when it is estimated here
+  (see
+  [`blank_noise_floor()`](https://immunoplex.github.io/curveRfreq/reference/blank_noise_floor.md)).
+  Default NULL.
 
 - verbose:
 

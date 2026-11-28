@@ -15,6 +15,8 @@ predict_samples_freq(
   fixed_a = NULL,
   is_log_response = TRUE,
   se_response = 0,
+  noise = NULL,
+  response_adjustment = NULL,
   cv_x_max = 150,
   pcov_threshold = 20,
   is_log_independent = TRUE,
@@ -59,6 +61,22 @@ predict_samples_freq(
 
   Numeric. Residual SE on the fitting scale. Typically
   `summary(fit)$sigma`. Default 0.
+
+- noise:
+
+  List or NULL. Additive + proportional noise terms (see
+  [`predict_grid_freq()`](https://immunoplex.github.io/curveRfreq/reference/predict_grid_freq.md)).
+  When given, each sample's response SD is
+  [`curveRcore::noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.html)
+  at its observed response (the proxy for its mean) and `se_response` is
+  ignored.
+
+- response_adjustment:
+
+  List from
+  [`curveRcore::compute_response_adjustment()`](https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html)
+  or NULL. Puts the samples on the standards' response axis (blank
+  value, offset for values \<= 0). NULL keeps the legacy transform.
 
 - cv_x_max:
 

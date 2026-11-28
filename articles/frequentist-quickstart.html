@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Frequentist Calibration Curves with curveRfreq</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/vignettes/frequentist-quickstart.Rmd" class="external-link"><code>vignettes/frequentist-quickstart.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/vignettes/frequentist-quickstart.Rmd" class="external-link"><code>vignettes/frequentist-quickstart.Rmd</code></a></small>
       <div class="d-none name"><code>frequentist-quickstart.Rmd</code></div>
     </div>
 
@@ -355,59 +355,63 @@ object, and handles per-curve errors gracefully.</p>
 <span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
 <span><span class="co">#&gt; [detection_limits] curve_id=3  LLOD_resp=1.912  ULOD_resp=4.3  MDC=[-1.624, 1.285]  RDL=[-1.611, 0.9333]</span></span>
 <span><span class="co">#&gt; [4/6] curve_id=4</span></span>
-<span><span class="co">#&gt; [constraints] scale=high, dr=4.483, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
+<span><span class="co">#&gt; [constraints] scale=high, dr=7.483, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Trying model: logistic4</span></span>
-<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=-4.17)</span></span>
+<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=36.46)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Trying model: gompertz4</span></span>
-<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=-1.58)</span></span>
-<span><span class="co">#&gt;   [eligibility] logistic4      ✗ ineligible</span></span>
-<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
-<span><span class="co">#&gt;   [eligibility] gompertz4      ✗ ineligible</span></span>
-<span><span class="co">#&gt;     gate rel_se           c: rel_se=44.29</span></span>
-<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
-<span><span class="co">#&gt;   [selection] best = logistic4 [fallback]</span></span>
-<span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
-<span><span class="co">#&gt; [detection_limits] curve_id=4  LLOD_resp=0.133  ULOD_resp=4.338  MDC=[-1.158, 2.04]  RDL=[-1.12, 1.608]</span></span>
-<span><span class="co">#&gt; [5/6] curve_id=5</span></span>
-<span><span class="co">#&gt; [constraints] scale=high, dr=4.422, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Trying model: logistic4</span></span>
-<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=4.28)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Trying model: gompertz4</span></span>
-<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=-0.62)</span></span>
-<span><span class="co">#&gt;   [eligibility] logistic4      ✗ ineligible</span></span>
-<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
-<span><span class="co">#&gt;   [eligibility] gompertz4      ✗ ineligible</span></span>
-<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
-<span><span class="co">#&gt;   [selection] best = gompertz4 [fallback]</span></span>
-<span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
-<span><span class="co">#&gt; [detection_limits] curve_id=5  LLOD_resp=0.190  ULOD_resp=4.229  MDC=[-0.5996, 1.928]  RDL=[-0.5841, 1.485]</span></span>
-<span><span class="co">#&gt; [6/6] curve_id=6</span></span>
-<span><span class="co">#&gt; [constraints] scale=high, dr=4.444, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Trying model: logistic4</span></span>
-<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=18.69)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Trying model: gompertz4</span></span>
-<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=16.92)</span></span>
+<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=37.03)</span></span>
 <span><span class="co">#&gt;   [eligibility] logistic4      ✗ ineligible</span></span>
 <span><span class="co">#&gt;     gate at_bound         a at upper bound</span></span>
 <span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
 <span><span class="co">#&gt;   [eligibility] gompertz4      ✗ ineligible</span></span>
-<span><span class="co">#&gt;     gate at_bound         a at upper bound; b at upper bound</span></span>
+<span><span class="co">#&gt;     gate at_bound         a at upper bound</span></span>
+<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
+<span><span class="co">#&gt;   [selection] best = logistic4 [fallback]</span></span>
+<span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
+<span><span class="co">#&gt; [compute_detection_limits] curve_id=4 ULOD &lt;= LLOD; ULOD set to NA</span></span>
+<span><span class="co">#&gt; [detection_limits] curve_id=4  LLOD_resp=3.706  ULOD_resp=NA  MDC=[1.14, NA]  RDL=[NA, NA]</span></span>
+<span><span class="co">#&gt; [5/6] curve_id=5</span></span>
+<span><span class="co">#&gt; [constraints] scale=high, dr=7.423, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Trying model: logistic4</span></span>
+<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=18.4)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Trying model: gompertz4</span></span>
+<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=16.47)</span></span>
+<span><span class="co">#&gt;   [eligibility] logistic4      ✗ ineligible</span></span>
+<span><span class="co">#&gt;     gate at_bound         a at lower bound</span></span>
+<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
+<span><span class="co">#&gt;   [eligibility] gompertz4      ✗ ineligible</span></span>
+<span><span class="co">#&gt;     gate at_bound         a at lower bound</span></span>
 <span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
 <span><span class="co">#&gt;   [selection] best = gompertz4 [fallback]</span></span>
 <span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
+<span><span class="co">#&gt; [compute_detection_limits] curve_id=5 ULOD &lt;= LLOD; ULOD set to NA</span></span>
 <span><span class="co">#&gt;   [warning] NaNs produced</span></span>
 <span><span class="co">#&gt;   [warning] NaNs produced</span></span>
-<span><span class="co">#&gt;   [warning] NaNs produced</span></span>
-<span><span class="co">#&gt;   [warning] NaNs produced</span></span>
-<span><span class="co">#&gt;   [warning] NaNs produced</span></span>
-<span><span class="co">#&gt;   [warning] NaNs produced</span></span>
-<span><span class="co">#&gt; [detection_limits] curve_id=6  LLOD_resp=0.992  ULOD_resp=3.815  MDC=[-0.1745, 1.098]  RDL=[-0.1337, 0.7864]</span></span></code></pre></div>
+<span><span class="co">#&gt; [detection_limits] curve_id=5  LLOD_resp=13.904  ULOD_resp=NA  MDC=[NA, NA]  RDL=[NA, NA]</span></span>
+<span><span class="co">#&gt; [6/6] curve_id=6</span></span>
+<span><span class="co">#&gt; [constraints] scale=high, dr=7.444, slope=[0.100,2.000], g=[0.50,5.00]</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Trying model: logistic4</span></span>
+<span><span class="co">#&gt;   ✓ logistic4 converged (AIC=44.11)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Trying model: gompertz4</span></span>
+<span><span class="co">#&gt;   ✓ gompertz4 converged (AIC=44.61)</span></span>
+<span><span class="co">#&gt;   [eligibility] logistic4      ✗ ineligible</span></span>
+<span><span class="co">#&gt;     gate at_bound         a at upper bound</span></span>
+<span><span class="co">#&gt;     gate rel_se           c: rel_se=15.37</span></span>
+<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
+<span><span class="co">#&gt;   [eligibility] gompertz4      ✗ ineligible</span></span>
+<span><span class="co">#&gt;     gate at_bound         a at upper bound; d at upper bound</span></span>
+<span><span class="co">#&gt;     gate rel_se           a: rel_se=10.24; b: rel_se=5.36; c: rel_se=49.71</span></span>
+<span><span class="co">#&gt;     gate dynamic_range    dynamic range = 0 log10 (need &gt;= 0.5)</span></span>
+<span><span class="co">#&gt;   [selection] best = logistic4 [fallback]</span></span>
+<span><span class="co">#&gt; Waiting for profiling to be done...</span></span>
+<span><span class="co">#&gt; [compute_detection_limits] curve_id=6 ULOD &lt;= LLOD; ULOD set to NA</span></span>
+<span><span class="co">#&gt; [detection_limits] curve_id=6  LLOD_resp=15.880  ULOD_resp=NA  MDC=[NA, NA]  RDL=[NA, NA]</span></span></code></pre></div>
 <div class="section level4">
 <h4 id="argument-reference">Argument reference<a class="anchor" aria-label="anchor" href="#argument-reference"></a>
 </h4>
@@ -1558,7 +1562,7 @@ samples</em>).</p>
 <span>       colour <span class="op">=</span> <span class="st">"pcov_pass"</span>,</span>
 <span>       title <span class="op">=</span> <span class="st">"Back-calculated concentrations — all curves"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Removed 7 rows containing missing values or values outside the scale range</span></span>
+<span><span class="co">#&gt; Warning: Removed 1 row containing missing values or values outside the scale range</span></span>
 <span><span class="co">#&gt; (`geom_point()`).</span></span></code></pre></div>
 <div class="figure">
 <img src="frequentist-quickstart_files/figure-html/sample-plot-1.png" class="r-plt" alt="Back-calculated serum concentrations for all samples, coloured by pcov_pass status." width="100%"><p class="caption">
@@ -1582,7 +1586,7 @@ components are:</p>
 <code class="sourceCode R"><span><span class="va">cr1</span> <span class="op">&lt;-</span> <span class="va">mp</span><span class="op">$</span><span class="va">plates</span><span class="op">[[</span><span class="st">"1"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">cr1</span>, max.level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 10</span></span>
-<span><span class="co">#&gt;  $ meta            :List of 15</span></span>
+<span><span class="co">#&gt;  $ meta            :List of 18</span></span>
 <span><span class="co">#&gt;  $ ensemble        :List of 2</span></span>
 <span><span class="co">#&gt;  $ selection       :List of 8</span></span>
 <span><span class="co">#&gt;  $ grid            :'data.frame':    200 obs. of  12 variables:</span></span>
@@ -1729,7 +1733,7 @@ the runner-up:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">mp</span>, max.level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 3</span></span>
-<span><span class="co">#&gt;  $ meta      :List of 11</span></span>
+<span><span class="co">#&gt;  $ meta      :List of 15</span></span>
 <span><span class="co">#&gt;  $ plates    :List of 6</span></span>
 <span><span class="co">#&gt;  $ population: NULL</span></span>
 <span><span class="co">#&gt;  - attr(*, "class")= chr [1:2] "calibration_result_multiplate" "list"</span></span></code></pre></div>
@@ -1767,20 +1771,20 @@ the runner-up:</p>
 <code class="sourceCode R"><span><span class="co"># One row per curve: best model, parameters, fit statistics</span></span>
 <span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summary_table.html">summary_table</a></span><span class="op">(</span><span class="va">mp</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"curve_id"</span>, <span class="st">"best_model"</span>, <span class="st">"converged"</span>, <span class="st">"aic"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   curve_id best_model converged         aic           a         b          c</span></span>
-<span><span class="co">#&gt; 1        1  logistic4      TRUE -27.7643473  1.62479874 0.5054454 -0.5903620</span></span>
-<span><span class="co">#&gt; 2        2  logistic4      TRUE -19.1687882  1.04897855 0.5884898 -0.7908089</span></span>
-<span><span class="co">#&gt; 3        3  logistic4      TRUE -24.7379571  1.54079238 0.5074881 -0.6672782</span></span>
-<span><span class="co">#&gt; 4        4  logistic4      TRUE  -4.1681595 -0.33551913 0.6232312  0.2475139</span></span>
-<span><span class="co">#&gt; 5        5  gompertz4      TRUE  -0.6238382 -0.06969946 1.4938193  0.1063683</span></span>
-<span><span class="co">#&gt; 6        6  gompertz4      TRUE  16.9190343  0.44440821 2.0000000  0.1649602</span></span>
+<span><span class="co">#&gt;   curve_id best_model converged       aic         a         b          c</span></span>
+<span><span class="co">#&gt; 1        1  logistic4      TRUE -27.76435  1.624799 0.5054454 -0.5903620</span></span>
+<span><span class="co">#&gt; 2        2  logistic4      TRUE -19.16879  1.048979 0.5884898 -0.7908089</span></span>
+<span><span class="co">#&gt; 3        3  logistic4      TRUE -24.73796  1.540792 0.5074881 -0.6672782</span></span>
+<span><span class="co">#&gt; 4        4  logistic4      TRUE  36.45760 -2.251721 0.6735180 -0.1502105</span></span>
+<span><span class="co">#&gt; 5        5  gompertz4      TRUE  16.47230 -6.711261 0.7820374 -1.5152117</span></span>
+<span><span class="co">#&gt; 6        6  logistic4      TRUE  44.10679 -2.255585 1.1419203  0.1483165</span></span>
 <span><span class="co">#&gt;          d</span></span>
 <span><span class="co">#&gt; 1 4.350144</span></span>
 <span><span class="co">#&gt; 2 4.322849</span></span>
 <span><span class="co">#&gt; 3 4.358659</span></span>
-<span><span class="co">#&gt; 4 4.600872</span></span>
-<span><span class="co">#&gt; 5 4.520710</span></span>
-<span><span class="co">#&gt; 6 4.378936</span></span></code></pre></div>
+<span><span class="co">#&gt; 4 4.584075</span></span>
+<span><span class="co">#&gt; 5 4.890978</span></span>
+<span><span class="co">#&gt; 6 5.487233</span></span></code></pre></div>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># All sample predictions in one data frame</span></span>
 <span><span class="va">samp_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/collect_samples.html">collect_samples</a></span><span class="op">(</span><span class="va">mp</span><span class="op">)</span></span>

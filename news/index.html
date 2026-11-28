@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,31 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="curverfreq-060">curveRfreq 0.6.0<a class="anchor" aria-label="anchor" href="#curverfreq-060"></a></h2>
+<p>Origin: ELISA project 118 (absorbance). With constant noise the usable range depends on the response scale: on log10 the low end is over-trusted (LLOQ too optimistic, ULOQ too low); on the raw scale the low end is under-weighted (LLOQ rises; “losing the low responses”).</p>
+<ul><li>
+<strong>Additive + proportional noise model.</strong> <code><a href="../reference/fit_calibration_freq.html">fit_calibration_freq()</a></code> and <code><a href="../reference/fit_calibration_freq_multiplate.html">fit_calibration_freq_multiplate()</a></code> gain <code>noise_model</code>: <code>"constant"</code> (default; unweighted, unchanged) or <code>"add_prop"</code>, <code>sigma_raw^2 = sigma_add^2 + (cv * mu)^2</code> on the raw mean (<code><a href="https://immunoplex.github.io/curveRcore/reference/noise_sd.html" class="external-link">curveRcore::noise_sd()</a></code>, delta method on a log10 response).
+<ul><li>
+<code>sigma_add</code> and <code>cv</code> are pooled across the curves of the multiplate fit by the new <code><a href="../reference/estimate_group_noise.html">estimate_group_noise()</a></code>: weighted ensemble fits and a pooled maximum-likelihood fit of the noise terms alternate (damped; converged when the implied SD changes by &lt; 5%; at most 5 rounds). The first round uses a mostly proportional guess rather than an unweighted fit.</li>
+<li>
+<code>sigma_add</code> is learned mainly from the lowest standards and can collapse towards 0 (about a quarter of simulated groups), which over-weights the lowest standards. New <code><a href="../reference/blank_noise_floor.html">blank_noise_floor()</a></code> gives k (default 0.5) times the pooled within-plate SD of the raw blank wells; pass it as <code>sigma_add_floor</code> (multiplate and single-curve fits, and <code><a href="../reference/estimate_group_noise.html">estimate_group_noise()</a></code>). It acts only when the standards alone would put <code>sigma_add</code> below it; the blanks stay out of the fit. <code>meta$noise_params</code> records <code>sigma_add_floor</code>, <code>floor_applied</code> and <code>sigma_add_unfloored</code>.</li>
+<li>Each model is fitted by iteratively reweighted least squares (<code>fit_ensemble_nls(noise = )</code>); the multi-start is weighted from the start.</li>
+<li>AIC/BIC come from the Gaussian likelihood with those SDs (new <code><a href="../reference/ensemble_ic.html">ensemble_ic()</a></code>), so models of one curve stay comparable.</li>
+<li>The precision profile and the samples use the SD at each response.</li>
+<li>The parameters carry <code>sigma_add</code> and <code>cv</code> instead of <code>sigma_resid</code>; <code>meta$noise_model</code> and <code>meta$noise_params</code> record them.</li>
+<li>On simulated absorbance (12 plates, sigma_add 0.01, cv 5%), log and linear fits now agree: median LLOQ/ULOQ 0.54/40 (log) and 0.43/50 (linear), against 0.22/21 and 2.8/79 with constant noise.</li>
+</ul></li>
+<li>
+<strong>Samples share the standards’ response axis.</strong> <code><a href="../reference/fit_calibration_freq.html">fit_calibration_freq()</a></code>, the multiplate wrapper and <code><a href="../reference/predict_samples_freq.html">predict_samples_freq()</a></code> gain <code>response_adjustment</code> (<code><a href="https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html" class="external-link">curveRcore::compute_response_adjustment()</a></code>), so samples get the standards’ blank value and offset for values &lt;= 0 instead of a floor at 1e-6. <code>meta$response_offset</code> records the offset.</li>
+<li>
+<code><a href="../reference/predict_grid_freq.html">predict_grid_freq()</a></code> and <code><a href="../reference/predict_samples_freq.html">predict_samples_freq()</a></code> gain <code>noise</code>.</li>
+<li>Constant noise reproduces 0.5.2 (reference test unchanged).</li>
+<li>Requires curveRcore 0.8.0 (development version 0.7.1.9000).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.2" id="curverfreq-052">curveRfreq 0.5.2<a class="anchor" aria-label="anchor" href="#curverfreq-052"></a></h2>
 <ul><li>Tests only, no change to fitting or results. <code>test-reference-regression.R</code> compares the best model’s parameters with a snapshot made by curveRfreq 0.2.0 (2026-06-03), before the residual standard error was reported as an extra parameter row, <code>sigma_resid</code>. The test now compares the curve parameters with the snapshot exactly as before (they are unchanged to every digit) and checks <code>sigma_resid</code> against the fit’s own residual standard error.</li>

@@ -15,6 +15,7 @@ predict_grid_freq(
   model_name,
   fixed_a = NULL,
   se_response = 0,
+  noise = NULL,
   cv_x_max = 150,
   pcov_threshold = 20,
   is_log_independent = TRUE,
@@ -51,6 +52,15 @@ predict_grid_freq(
 
   Numeric. Residual SE of the response on the fitting scale. Typically
   `summary(fit)$sigma`. Default 0 (parameter uncertainty only).
+
+- noise:
+
+  List or NULL. The additive + proportional noise terms
+  (`noise_model = "add_prop"`, `sigma_add`, `cv`, `is_log_response`).
+  When given, the response SD at each grid point is
+  [`curveRcore::noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.html)
+  at its predicted response and `se_response` is ignored. NULL (default)
+  uses `se_response`.
 
 - cv_x_max:
 

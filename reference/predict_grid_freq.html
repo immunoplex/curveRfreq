@@ -13,7 +13,7 @@ and propagates uncertainty to get se_concentration and pcov."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@ and propagates uncertainty to get se_concentration and pcov."><meta property="og
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Predict Grid with Uncertainty (Frequentist)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/R/predict_grid.R" class="external-link"><code>R/predict_grid.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/predict_grid.R" class="external-link"><code>R/predict_grid.R</code></a></small>
       <div class="d-none name"><code>predict_grid_freq.Rd</code></div>
     </div>
 
@@ -55,6 +55,7 @@ and propagates uncertainty to get <code>se_concentration</code> and <code>pcov</
 <span>  <span class="va">model_name</span>,</span>
 <span>  fixed_a <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  se_response <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  noise <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cv_x_max <span class="op">=</span> <span class="fl">150</span>,</span>
 <span>  pcov_threshold <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  is_log_independent <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -92,6 +93,14 @@ before gradient computation.</p></dd>
 <dd><p>Numeric. Residual SE of the response on the fitting
 scale. Typically <code>summary(fit)$sigma</code>. Default 0 (parameter uncertainty
 only).</p></dd>
+
+
+<dt id="arg-noise">noise<a class="anchor" aria-label="anchor" href="#arg-noise"></a></dt>
+<dd><p>List or NULL. The additive + proportional noise terms
+(<code>noise_model = "add_prop"</code>, <code>sigma_add</code>, <code>cv</code>, <code>is_log_response</code>). When
+given, the response SD at each grid point is
+<code><a href="https://immunoplex.github.io/curveRcore/reference/noise_sd.html" class="external-link">curveRcore::noise_sd()</a></code> at its predicted response and <code>se_response</code> is
+ignored. NULL (default) uses <code>se_response</code>.</p></dd>
 
 
 <dt id="arg-cv-x-max">cv_x_max<a class="anchor" aria-label="anchor" href="#arg-cv-x-max"></a></dt>

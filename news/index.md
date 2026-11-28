@@ -1,5 +1,66 @@
 # Changelog
 
+## curveRfreq 0.6.0
+
+Origin: ELISA project 118 (absorbance). With constant noise the usable
+range depends on the response scale: on log10 the low end is
+over-trusted (LLOQ too optimistic, ULOQ too low); on the raw scale the
+low end is under-weighted (LLOQ rises; “losing the low responses”).
+
+- **Additive + proportional noise model.**
+  [`fit_calibration_freq()`](https://immunoplex.github.io/curveRfreq/reference/fit_calibration_freq.md)
+  and
+  [`fit_calibration_freq_multiplate()`](https://immunoplex.github.io/curveRfreq/reference/fit_calibration_freq_multiplate.md)
+  gain `noise_model`: `"constant"` (default; unweighted, unchanged) or
+  `"add_prop"`, `sigma_raw^2 = sigma_add^2 + (cv * mu)^2` on the raw
+  mean
+  ([`curveRcore::noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.html),
+  delta method on a log10 response).
+  - `sigma_add` and `cv` are pooled across the curves of the multiplate
+    fit by the new
+    [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md):
+    weighted ensemble fits and a pooled maximum-likelihood fit of the
+    noise terms alternate (damped; converged when the implied SD changes
+    by \< 5%; at most 5 rounds). The first round uses a mostly
+    proportional guess rather than an unweighted fit.
+  - `sigma_add` is learned mainly from the lowest standards and can
+    collapse towards 0 (about a quarter of simulated groups), which
+    over-weights the lowest standards. New
+    [`blank_noise_floor()`](https://immunoplex.github.io/curveRfreq/reference/blank_noise_floor.md)
+    gives k (default 0.5) times the pooled within-plate SD of the raw
+    blank wells; pass it as `sigma_add_floor` (multiplate and
+    single-curve fits, and
+    [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md)).
+    It acts only when the standards alone would put `sigma_add` below
+    it; the blanks stay out of the fit. `meta$noise_params` records
+    `sigma_add_floor`, `floor_applied` and `sigma_add_unfloored`.
+  - Each model is fitted by iteratively reweighted least squares
+    (`fit_ensemble_nls(noise = )`); the multi-start is weighted from the
+    start.
+  - AIC/BIC come from the Gaussian likelihood with those SDs (new
+    [`ensemble_ic()`](https://immunoplex.github.io/curveRfreq/reference/ensemble_ic.md)),
+    so models of one curve stay comparable.
+  - The precision profile and the samples use the SD at each response.
+  - The parameters carry `sigma_add` and `cv` instead of `sigma_resid`;
+    `meta$noise_model` and `meta$noise_params` record them.
+  - On simulated absorbance (12 plates, sigma_add 0.01, cv 5%), log and
+    linear fits now agree: median LLOQ/ULOQ 0.54/40 (log) and 0.43/50
+    (linear), against 0.22/21 and 2.8/79 with constant noise.
+- **Samples share the standards’ response axis.**
+  [`fit_calibration_freq()`](https://immunoplex.github.io/curveRfreq/reference/fit_calibration_freq.md),
+  the multiplate wrapper and
+  [`predict_samples_freq()`](https://immunoplex.github.io/curveRfreq/reference/predict_samples_freq.md)
+  gain `response_adjustment`
+  ([`curveRcore::compute_response_adjustment()`](https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html)),
+  so samples get the standards’ blank value and offset for values \<= 0
+  instead of a floor at 1e-6. `meta$response_offset` records the offset.
+- [`predict_grid_freq()`](https://immunoplex.github.io/curveRfreq/reference/predict_grid_freq.md)
+  and
+  [`predict_samples_freq()`](https://immunoplex.github.io/curveRfreq/reference/predict_samples_freq.md)
+  gain `noise`.
+- Constant noise reproduces 0.5.2 (reference test unchanged).
+- Requires curveRcore 0.8.0 (development version 0.7.1.9000).
+
 ## curveRfreq 0.5.2
 
 - Tests only, no change to fitting or results.

@@ -11,7 +11,7 @@ collects the results."><meta property="og:image" content="https://immunoplex.git
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ collects the results."><meta property="og:image" content="https://immunoplex.git
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Fit Frequentist Calibration Curves Across Multiple Curves</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.5.2/R/fit_multiplate.R" class="external-link"><code>R/fit_multiplate.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/fit_multiplate.R" class="external-link"><code>R/fit_multiplate.R</code></a></small>
       <div class="d-none name"><code>fit_calibration_freq_multiplate.Rd</code></div>
     </div>
 
@@ -66,6 +66,10 @@ collects the results.</p>
 <span>  decision_cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_interval_draws <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  interval_seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  noise_model <span class="op">=</span> <span class="st">"constant"</span>,</span>
+<span>  noise_params <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  response_adjustment <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sigma_add_floor <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -157,6 +161,29 @@ are fitted. Default NULL fits all found in <code>standards</code>.</p></dd>
 <dt id="arg-interval-seed">interval_seed<a class="anchor" aria-label="anchor" href="#arg-interval-seed"></a></dt>
 <dd><p>Integer or NULL. When set, curve <code>i</code> uses
 <code>interval_seed + i</code>, so curves get distinct but reproducible streams.</p></dd>
+
+
+<dt id="arg-noise-model">noise_model<a class="anchor" aria-label="anchor" href="#arg-noise-model"></a></dt>
+<dd><p>Character. <code>"constant"</code> (default) or <code>"add_prop"</code>; see
+<code><a href="fit_calibration_freq.html">fit_calibration_freq()</a></code>. With <code>"add_prop"</code>, <code>sigma_add</code> and <code>cv</code> are
+pooled across all fitted curves by <code><a href="estimate_group_noise.html">estimate_group_noise()</a></code> (unless
+<code>noise_params</code> is given) and every curve is fitted with them.</p></dd>
+
+
+<dt id="arg-noise-params">noise_params<a class="anchor" aria-label="anchor" href="#arg-noise-params"></a></dt>
+<dd><p>List <code>sigma_add</code>, <code>cv</code> or NULL (estimate).</p></dd>
+
+
+<dt id="arg-response-adjustment">response_adjustment<a class="anchor" aria-label="anchor" href="#arg-response-adjustment"></a></dt>
+<dd><p>List from <code><a href="https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.html" class="external-link">curveRcore::compute_response_adjustment()</a></code>
+for the whole fit group, or NULL; passed to every curve.</p></dd>
+
+
+<dt id="arg-sigma-add-floor">sigma_add_floor<a class="anchor" aria-label="anchor" href="#arg-sigma-add-floor"></a></dt>
+<dd><p>Numeric or NULL. Lower bound for the pooled
+<code>sigma_add</code> (raw response units), usually <code><a href="blank_noise_floor.html">blank_noise_floor()</a></code> of the
+group's raw blank wells. Passed to <code><a href="estimate_group_noise.html">estimate_group_noise()</a></code>; recorded in
+<code>meta$noise_params</code>. NULL (default): no floor.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>

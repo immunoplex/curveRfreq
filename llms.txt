@@ -112,6 +112,18 @@ exported for users who need fine-grained control.
 - [`generate_start_lists()`](https://immunoplex.github.io/curveRfreq/reference/generate_start_lists.md)
   : Generate Multi-Start Lists for NLS Fitting
 
+## Noise Model
+
+Additive + proportional response noise (noise_model = “add_prop”),
+pooled across the curves of a fit group.
+
+- [`estimate_group_noise()`](https://immunoplex.github.io/curveRfreq/reference/estimate_group_noise.md)
+  : Estimate Pooled Additive + Proportional Noise for a Fit Group
+- [`blank_noise_floor()`](https://immunoplex.github.io/curveRfreq/reference/blank_noise_floor.md)
+  : Floor for the Additive Noise Term from the Blank Wells
+- [`ensemble_ic()`](https://immunoplex.github.io/curveRfreq/reference/ensemble_ic.md)
+  : Information Criteria of an Ensemble Fit
+
 ## Model Selection
 
 AIC-based ranking and best-parameter extraction. select_best_aic() is a
