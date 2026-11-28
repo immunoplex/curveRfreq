@@ -30,6 +30,7 @@ fit_calibration_freq(
   noise_model = "constant",
   noise_params = NULL,
   response_adjustment = NULL,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 }
@@ -121,6 +122,9 @@ estimates them from this curve alone.}
 samples so they share the standards' response axis (blank value, offset for
 values <= 0); recorded in \code{meta$response_offset}. NULL keeps the legacy
 sample transform.}
+
+\item{sigma_add_floor}{Numeric or NULL. Lower bound for \code{sigma_add} when it
+is estimated here (see \code{\link[=blank_noise_floor]{blank_noise_floor()}}). Default NULL.}
 
 \item{verbose}{Logical. Default FALSE.}
 }

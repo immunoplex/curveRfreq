@@ -56,6 +56,7 @@ reference:
   desc: Additive + proportional response noise (noise_model = "add_prop"), pooled across the curves of a fit group.
   contents:
   - estimate_group_noise
+  - blank_noise_floor
   - ensemble_ic
 
 - title: Model Selection

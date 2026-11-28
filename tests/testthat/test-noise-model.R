@@ -131,3 +131,45 @@ test_that("constant noise is unchanged by the new arguments", {
                                                std_curve_conc = 1000, noise_model = "power"),
                "noise_model")
 })
+
+test_that("blank floor: pooled within-curve SD, plate shifts and duplicates ignored", {
+  b <- data.frame(curve_id = rep(1:3, each = 4), well = rep(c("A", "B", "C", "D"), 3),
+                  od = c(0.01, 0.02, 0.03, 0.04) + rep(c(0, 0.5, 1), each = 4),
+                  included = TRUE)
+  f <- blank_noise_floor(b, "od")
+  expect_equal(f$blank_sd, sd(c(0.01, 0.02, 0.03, 0.04)))   # shifts of 0.5 do not count
+  expect_equal(f$floor, 0.5 * f$blank_sd)
+  expect_equal(f$df, 9L)
+  # a repeated (curve, well) row (one blank listed under two sources) counts once
+  expect_equal(blank_noise_floor(rbind(b, b[1, ]), "od")$df, 9L)
+  # masked rows are left out; too few df -> no floor
+  b$included[b$curve_id > 1] <- FALSE
+  f2 <- blank_noise_floor(b, "od")
+  expect_equal(f2$df, 3L); expect_true(is.finite(f2$floor))
+  expect_true(is.na(blank_noise_floor(b[1:2, ], "od")$floor))
+  expect_true(is.na(blank_noise_floor(NULL, "od")$floor))
+})
+
+test_that("the floor only acts when the standards put sigma_add below it", {
+  sim <- sim_absorbance(n_plates = 6, seed = 8)
+  pp  <- prep(sim)
+  base <- estimate_group_noise(pp$data, "od", model_names = "logistic4")
+  expect_false(base$floor_applied); expect_true(is.na(base$sigma_add_floor))
+  low <- estimate_group_noise(pp$data, "od", model_names = "logistic4",
+                              sigma_add_floor = base$sigma_add / 100)
+  expect_false(low$floor_applied)
+  expect_equal(low$sigma_add, base$sigma_add)
+  high <- estimate_group_noise(pp$data, "od", model_names = "logistic4", sigma_add_floor = 0.05)
+  expect_true(high$floor_applied)
+  expect_equal(high$sigma_add, 0.05)
+  expect_lt(high$sigma_add_unfloored, 0.05)
+  # recorded with a multiplate fit
+  res <- fit_calibration_freq_multiplate(pp$data, response_var = "od", model_names = "logistic4",
+                                         std_curve_conc = 1000, noise_model = "add_prop",
+                                         sigma_add_floor = 0.05, interval_seed = 1)
+  expect_true(res$meta$noise_params$floor_applied)
+  expect_equal(res$meta$noise_params$sigma_add_floor, 0.05)
+  cr <- res$plates[[1]]
+  e  <- cr$ensemble[[cr$selection$best_model_name]]
+  expect_equal(e$parameters$estimate[e$parameters$term == "sigma_add"], 0.05)
+})

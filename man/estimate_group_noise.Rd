@@ -13,6 +13,7 @@ estimate_group_noise(
   fixed_a = NULL,
   max_iter = 5L,
   tol = 0.05,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 }
@@ -31,11 +32,18 @@ fitted mean. Default 0.05. (The SD, not the two terms, is what the fit
 uses; \code{sigma_add} alone is often weakly identified, because only the
 lowest standards carry information about it.)}
 
+\item{sigma_add_floor}{Numeric or NULL. Lower bound for \code{sigma_add} (raw
+response units), e.g. from \code{\link[=blank_noise_floor]{blank_noise_floor()}}. Applied in every round,
+so the weights use the bounded value; it only acts when the standards
+alone would put \code{sigma_add} below it. NULL (default): no floor.}
+
 \item{verbose}{Logical.}
 }
 \value{
 List \code{sigma_add} (raw response units), \code{cv} (fraction),
-\code{iterations}, \code{converged}, \code{n_resid}, \code{n_plates}.
+\code{iterations}, \code{converged}, \code{n_resid}, \code{n_plates}, \code{sigma_add_floor} (NA
+when none), \code{floor_applied} (TRUE when the floor replaced the estimate)
+and \code{sigma_add_unfloored} (the estimate from the standards alone).
 }
 \description{
 Estimates the \code{sigma_add} and \code{cv} of the additive + proportional noise

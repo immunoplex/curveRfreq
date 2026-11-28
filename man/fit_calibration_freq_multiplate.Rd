@@ -27,6 +27,7 @@ fit_calibration_freq_multiplate(
   noise_model = "constant",
   noise_params = NULL,
   response_adjustment = NULL,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 }
@@ -91,6 +92,11 @@ pooled across all fitted curves by \code{\link[=estimate_group_noise]{estimate_g
 
 \item{response_adjustment}{List from \code{\link[curveRcore:compute_response_adjustment]{curveRcore::compute_response_adjustment()}}
 for the whole fit group, or NULL; passed to every curve.}
+
+\item{sigma_add_floor}{Numeric or NULL. Lower bound for the pooled
+\code{sigma_add} (raw response units), usually \code{\link[=blank_noise_floor]{blank_noise_floor()}} of the
+group's raw blank wells. Passed to \code{\link[=estimate_group_noise]{estimate_group_noise()}}; recorded in
+\code{meta$noise_params}. NULL (default): no floor.}
 
 \item{verbose}{Logical.}
 }

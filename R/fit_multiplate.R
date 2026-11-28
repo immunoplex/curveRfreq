@@ -60,6 +60,10 @@
 #'   pooled across all fitted curves by [estimate_group_noise()] (unless
 #'   `noise_params` is given) and every curve is fitted with them.
 #' @param noise_params List `sigma_add`, `cv` or NULL (estimate).
+#' @param sigma_add_floor Numeric or NULL. Lower bound for the pooled
+#'   `sigma_add` (raw response units), usually [blank_noise_floor()] of the
+#'   group's raw blank wells. Passed to [estimate_group_noise()]; recorded in
+#'   `meta$noise_params`. NULL (default): no floor.
 #' @param response_adjustment List from [curveRcore::compute_response_adjustment()]
 #'   for the whole fit group, or NULL; passed to every curve.
 #' @param verbose Logical.
@@ -89,6 +93,7 @@ fit_calibration_freq_multiplate <- function(standards,
                                             noise_model = "constant",
                                             noise_params = NULL,
                                             response_adjustment = NULL,
+                                            sigma_add_floor = NULL,
                                             verbose = FALSE) {
 
   on_error <- match.arg(on_error)
@@ -157,7 +162,8 @@ fit_calibration_freq_multiplate <- function(standards,
     if (verbose) message("Estimating pooled sigma_add and cv across ", n, " curves")
     noise_params <- estimate_group_noise(
       std_splits[as.character(all_cids)], response_var, model_names,
-      is_log_response, is_log_independent, fixed_a, verbose = verbose)
+      is_log_response, is_log_independent, fixed_a,
+      sigma_add_floor = sigma_add_floor, verbose = verbose)
   }
 
   # ── Fit each curve ──

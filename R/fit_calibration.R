@@ -83,6 +83,8 @@
 #'   of the fit group (from [estimate_group_noise()], as
 #'   [fit_calibration_freq_multiplate()] passes them). NULL with `"add_prop"`
 #'   estimates them from this curve alone.
+#' @param sigma_add_floor Numeric or NULL. Lower bound for `sigma_add` when it
+#'   is estimated here (see [blank_noise_floor()]). Default NULL.
 #' @param response_adjustment List from [curveRcore::compute_response_adjustment()]
 #'   (`preprocess_standards()$response_adjustment`) or NULL. Applied to the
 #'   samples so they share the standards' response axis (blank value, offset for
@@ -120,6 +122,7 @@ fit_calibration_freq <- function(standards,
                                  noise_model = "constant",
                                  noise_params = NULL,
                                  response_adjustment = NULL,
+                                 sigma_add_floor = NULL,
                                  verbose = FALSE) {
 
   indep_var <- "concentration"
@@ -135,7 +138,8 @@ fit_calibration_freq <- function(standards,
   if (noise_model == "add_prop" && is.null(noise_params))
     noise_params <- estimate_group_noise(list(standards), response_var, model_names,
                                          is_log_response, is_log_independent,
-                                         fixed_a, verbose = verbose)
+                                         fixed_a, sigma_add_floor = sigma_add_floor,
+                                         verbose = verbose)
   noise <- .make_noise(noise_model, noise_params, is_log_response)
 
   # ── 3-5. Resolve models, formulas, constraints, starts; fit ensemble ──

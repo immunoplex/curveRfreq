@@ -15,6 +15,15 @@ optimistic, ULOQ too low); on the raw scale the low end is under-weighted
     maximum-likelihood fit of the noise terms alternate (damped; converged when
     the implied SD changes by < 5%; at most 5 rounds). The first round uses a
     mostly proportional guess rather than an unweighted fit.
+  * `sigma_add` is learned mainly from the lowest standards and can collapse
+    towards 0 (about a quarter of simulated groups), which over-weights the
+    lowest standards. New `blank_noise_floor()` gives k (default 0.5) times the
+    pooled within-plate SD of the raw blank wells; pass it as
+    `sigma_add_floor` (multiplate and single-curve fits, and
+    `estimate_group_noise()`). It acts only when the standards alone would put
+    `sigma_add` below it; the blanks stay out of the fit.
+    `meta$noise_params` records `sigma_add_floor`, `floor_applied` and
+    `sigma_add_unfloored`.
   * Each model is fitted by iteratively reweighted least squares
     (`fit_ensemble_nls(noise = )`); the multi-start is weighted from the start.
   * AIC/BIC come from the Gaussian likelihood with those SDs (new
