@@ -27,6 +27,9 @@ fit_calibration_freq(
   decision_cutoff = NULL,
   n_interval_draws = 1000L,
   interval_seed = NULL,
+  noise_model = "constant",
+  noise_params = NULL,
+  response_adjustment = NULL,
   verbose = FALSE
 )
 }
@@ -97,6 +100,27 @@ predictive interval / probability columns. Default 1000; 0 disables.}
 
 \item{interval_seed}{Integer or NULL. Seed for those draws (the global RNG
 is never changed).}
+
+\item{noise_model}{Character. \code{"constant"} (default; unweighted fit, one
+residual SD \code{sigma_resid} on the fitting scale) or \code{"add_prop"} (additive
+\itemize{
+\item proportional noise, \eqn{\sigma^2 = \sigma_{add}^2 + (CV \mu)^2} on the
+raw mean; see \code{\link[curveRcore:noise_sd]{curveRcore::noise_sd()}}). With \code{"add_prop"} each model is
+fitted by iteratively reweighted least squares, AIC comes from the
+matching Gaussian likelihood (\code{\link[=ensemble_ic]{ensemble_ic()}}), and the precision profile
+and samples use the SD at each response.
+}}
+
+\item{noise_params}{List \code{sigma_add}, \code{cv} or NULL. The pooled noise terms
+of the fit group (from \code{\link[=estimate_group_noise]{estimate_group_noise()}}, as
+\code{\link[=fit_calibration_freq_multiplate]{fit_calibration_freq_multiplate()}} passes them). NULL with \code{"add_prop"}
+estimates them from this curve alone.}
+
+\item{response_adjustment}{List from \code{\link[curveRcore:compute_response_adjustment]{curveRcore::compute_response_adjustment()}}
+(\code{preprocess_standards()$response_adjustment}) or NULL. Applied to the
+samples so they share the standards' response axis (blank value, offset for
+values <= 0); recorded in \code{meta$response_offset}. NULL keeps the legacy
+sample transform.}
 
 \item{verbose}{Logical. Default FALSE.}
 }

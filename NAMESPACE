@@ -2,6 +2,8 @@
 
 export(collect_samples)
 export(compute_model_constraints)
+export(ensemble_ic)
+export(estimate_group_noise)
 export(extract_best_parameters)
 export(fit_calibration_freq)
 export(fit_calibration_freq_multiplate)

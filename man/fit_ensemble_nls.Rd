@@ -9,6 +9,8 @@ fit_ensemble_nls(
   formulas,
   model_constraints,
   start_lists,
+  noise = NULL,
+  max_irls = 5L,
   verbose = FALSE
 )
 }
@@ -22,6 +24,16 @@ by \code{\link[curveRcore:preprocess_standards]{curveRcore::preprocess_standards
 
 \item{start_lists}{Named list from \code{\link[=generate_start_lists]{generate_start_lists()}}.}
 
+\item{noise}{List or NULL. \code{NULL} (default) fits unweighted (constant noise
+on the fitting scale). A list \code{noise_model = "add_prop"}, \code{sigma_add},
+\code{cv}, \code{is_log_response} fits each model by iteratively reweighted least
+squares: weights \code{1 / noise_sd(mu)^2} from the model's own fitted means
+(\code{\link[curveRcore:noise_sd]{curveRcore::noise_sd()}}), refitted until the coefficients settle (at most
+\code{max_irls} refits). AIC/BIC then come from the Gaussian likelihood with
+those SDs (see \code{\link[=ensemble_ic]{ensemble_ic()}}).}
+
+\item{max_irls}{Integer. Maximum reweighting refits per model. Default 5.}
+
 \item{verbose}{Logical.}
 }
 \value{
@@ -31,6 +43,8 @@ A named list (one element per model) of lists with:
 \item{converged}{Logical.}
 \item{fit}{The \code{nlsLM} object, or NULL.}
 \item{aic}{Numeric (Inf if failed).}
+\item{bic, log_lik}{Numeric (NA if failed).}
+\item{weights}{Final weights (NULL when unweighted).}
 \item{data}{The data used for fitting.}
 }
 }

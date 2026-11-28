@@ -16,6 +16,13 @@
 #' @param is_log_response Logical. Was the response log10-transformed?
 #' @param se_response Numeric. Residual SE on the fitting scale.
 #'   Typically `summary(fit)$sigma`. Default 0.
+#' @param noise List or NULL. Additive + proportional noise terms (see
+#'   [predict_grid_freq()]). When given, each sample's response SD is
+#'   [curveRcore::noise_sd()] at its observed response (the proxy for its
+#'   mean) and `se_response` is ignored.
+#' @param response_adjustment List from [curveRcore::compute_response_adjustment()]
+#'   or NULL. Puts the samples on the standards' response axis (blank value,
+#'   offset for values <= 0). NULL keeps the legacy transform.
 #' @param cv_x_max Numeric. Cap for pcov. Default 150.
 #' @param pcov_threshold Numeric. Precision threshold (%) used to set
 #'   `pcov_pass`. A grid point passes when `pcov < pcov_threshold`. Default
@@ -58,6 +65,8 @@ predict_samples_freq <- function(samples, fit, model_name,
                                  fixed_a = NULL,
                                  is_log_response = TRUE,
                                  se_response = 0,
+                                 noise = NULL,
+                                 response_adjustment = NULL,
                                  cv_x_max = 150,
                                  pcov_threshold = 20,
                                  is_log_independent = TRUE,
@@ -82,12 +91,17 @@ predict_samples_freq <- function(samples, fit, model_name,
   }
 
   # Get raw response and transform if needed
+  # The same transform the standards got (blank value, offset, log10): see
+  # curveRcore::compute_response_adjustment(). NULL keeps the legacy floor.
   raw_response <- samples[[response_variable]]
-  if (is_log_response) {
-    fit_response <- log10(pmax(raw_response, 1e-6))
-  } else {
-    fit_response <- raw_response
-  }
+  fit_response <- curveRcore::transform_sample_response(raw_response, is_log_response,
+                                                        response_adjustment)
+
+  # Response SD per sample: constant, or additive + proportional at the
+  # observed response.
+  se_y <- if (is.null(noise)) rep(se_response, n) else
+    curveRcore::noise_sd(fit_response, "add_prop", sigma_add = noise$sigma_add,
+                         cv = noise$cv, is_log_response = noise$is_log_response)
 
   fna <- if (use_fixed) fixed_a else NULL
 
@@ -101,7 +115,7 @@ predict_samples_freq <- function(samples, fit, model_name,
 
   for (i in seq_len(n)) {
     y_i    <- fit_response[i]
-    se_y_i <- se_response
+    se_y_i <- se_y[i]
 
     if (!is.finite(y_i)) {
       x_est[i] <- se_x[i] <- NA_real_
@@ -134,7 +148,7 @@ predict_samples_freq <- function(samples, fit, model_name,
       else NA_real_
     } else NA_real_
 
-    var_y <- if (is.finite(grad_y) && se_y_i > 0) (grad_y^2) * (se_y_i^2) else 0
+    var_y <- if (is.finite(grad_y) && is.finite(se_y_i) && se_y_i > 0) (grad_y^2) * (se_y_i^2) else 0
     var_total <- if (is.finite(var_par)) var_par + var_y else NA_real_
     se_x[i] <- if (is.finite(var_total) && var_total >= 0) sqrt(var_total) else NA_real_
 
@@ -173,7 +187,8 @@ predict_samples_freq <- function(samples, fit, model_name,
 
   if (is.null(param_draws) && n_interval_draws > 0)
     param_draws <- .fit_param_draws(fit, n_interval_draws, interval_seed, fixed_a)
-  lx <- .mc_conc_draws(fit_response, param_draws, fns, fna, se_response,
+  lx <- .mc_conc_draws(fit_response, param_draws, fns, fna,
+                       if (is.null(noise)) se_response else se_y,
                        interval_seed, is_log_independent)
   if (is.null(lx)) lx <- matrix(NA_real_, nrow = n, ncol = 1L)
   summ <- curveRcore::summarize_conc_draws(lx, dilution, lloq_log10, uloq_log10,
@@ -185,15 +200,21 @@ predict_samples_freq <- function(samples, fit, model_name,
 
 # Monte Carlo predictive draws of log10 concentration for each sample: the
 # given MVN parameter draws P (see .fit_param_draws) plus N(0, se_response)
-# response noise, inverted with out-of-range draws kept as -Inf/+Inf. Returns
+# response noise (se_response: one SD, or one per sample under the additive +
+# proportional model), inverted with out-of-range draws kept as -Inf/+Inf. Returns
 # an n x S matrix, or NULL when draws are unavailable. The noise uses its own
 # stream (seed + 1, so it never reuses the parameter-draw stream) and the
 # caller's RNG is never moved.
 .mc_conc_draws <- function(y, P, fns, fixed_a, se_response, seed, is_log_x) {
   if (is.null(fns) || is.null(P) || !nrow(P) || !length(y)) return(NULL)
   S <- nrow(P)
-  noise_sd <- if (length(se_response) == 1L && is.finite(se_response) &&
-                  se_response > 0) se_response else 0
+  noise_sd <- if (length(se_response) == 1L) {
+    if (is.finite(se_response) && se_response > 0) se_response else 0
+  } else {
+    sd_i <- se_response
+    sd_i[!is.finite(sd_i) | sd_i < 0] <- 0
+    rep(sd_i, S)                       # column-major: row i gets sd_i in every draw
+  }
   draw_e <- function() matrix(stats::rnorm(length(y) * S, 0, noise_sd), nrow = length(y))
   E <- if (is.null(seed)) withr::with_preserve_seed(draw_e())
        else withr::with_seed(seed + 1L, draw_e())

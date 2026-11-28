@@ -12,6 +12,8 @@ predict_samples_freq(
   fixed_a = NULL,
   is_log_response = TRUE,
   se_response = 0,
+  noise = NULL,
+  response_adjustment = NULL,
   cv_x_max = 150,
   pcov_threshold = 20,
   is_log_independent = TRUE,
@@ -40,6 +42,15 @@ column and \code{dilution}.}
 
 \item{se_response}{Numeric. Residual SE on the fitting scale.
 Typically \code{summary(fit)$sigma}. Default 0.}
+
+\item{noise}{List or NULL. Additive + proportional noise terms (see
+\code{\link[=predict_grid_freq]{predict_grid_freq()}}). When given, each sample's response SD is
+\code{\link[curveRcore:noise_sd]{curveRcore::noise_sd()}} at its observed response (the proxy for its
+mean) and \code{se_response} is ignored.}
+
+\item{response_adjustment}{List from \code{\link[curveRcore:compute_response_adjustment]{curveRcore::compute_response_adjustment()}}
+or NULL. Puts the samples on the standards' response axis (blank value,
+offset for values <= 0). NULL keeps the legacy transform.}
 
 \item{cv_x_max}{Numeric. Cap for pcov. Default 150.}
 

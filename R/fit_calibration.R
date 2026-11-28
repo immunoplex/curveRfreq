@@ -72,6 +72,22 @@
 #'   predictive interval / probability columns. Default 1000; 0 disables.
 #' @param interval_seed Integer or NULL. Seed for those draws (the global RNG
 #'   is never changed).
+#' @param noise_model Character. `"constant"` (default; unweighted fit, one
+#'   residual SD `sigma_resid` on the fitting scale) or `"add_prop"` (additive
+#'   + proportional noise, \eqn{\sigma^2 = \sigma_{add}^2 + (CV \mu)^2} on the
+#'   raw mean; see [curveRcore::noise_sd()]). With `"add_prop"` each model is
+#'   fitted by iteratively reweighted least squares, AIC comes from the
+#'   matching Gaussian likelihood ([ensemble_ic()]), and the precision profile
+#'   and samples use the SD at each response.
+#' @param noise_params List `sigma_add`, `cv` or NULL. The pooled noise terms
+#'   of the fit group (from [estimate_group_noise()], as
+#'   [fit_calibration_freq_multiplate()] passes them). NULL with `"add_prop"`
+#'   estimates them from this curve alone.
+#' @param response_adjustment List from [curveRcore::compute_response_adjustment()]
+#'   (`preprocess_standards()$response_adjustment`) or NULL. Applied to the
+#'   samples so they share the standards' response axis (blank value, offset for
+#'   values <= 0); recorded in `meta$response_offset`. NULL keeps the legacy
+#'   sample transform.
 #' @param verbose Logical. Default FALSE.
 #'
 #' @return A `calibration_result` object (from curveRcore).  The
@@ -101,9 +117,13 @@ fit_calibration_freq <- function(standards,
                                  decision_cutoff = NULL,
                                  n_interval_draws = 1000L,
                                  interval_seed = NULL,
+                                 noise_model = "constant",
+                                 noise_params = NULL,
+                                 response_adjustment = NULL,
                                  verbose = FALSE) {
 
   indep_var <- "concentration"
+  noise_model <- curveRcore::check_noise_model(noise_model)
 
   # ── 1. Validate inputs ── (unchanged)
   if (!(response_var %in% names(standards)))
@@ -111,53 +131,21 @@ fit_calibration_freq <- function(standards,
   if (!(indep_var %in% names(standards)))
     stop("standards must contain a '", indep_var, "' column (preprocessed)")
 
-  # ── 2. Resolve effective models ── (unchanged)
-  if (is_log_independent) {
-    model_names <- setdiff(model_names, "loglogistic4")
-  }
-  if (length(model_names) == 0)
-    stop("No models to fit after resolving redundant parameterisations")
+  # ── 2. Noise model: pooled terms from the caller, or this curve alone ──
+  if (noise_model == "add_prop" && is.null(noise_params))
+    noise_params <- estimate_group_noise(list(standards), response_var, model_names,
+                                         is_log_response, is_log_independent,
+                                         fixed_a, verbose = verbose)
+  noise <- .make_noise(noise_model, noise_params, is_log_response)
 
-  # ── 3. Build formulas from curveRcore ── (unchanged)
-  formulas <- curveRcore::build_nls_formulas(
-    model_names          = model_names,
-    response_variable    = response_var,
-    independent_variable = indep_var,
-    fixed_a              = NULL,
-    is_log_response      = is_log_response
-  )
-
-  if (!is.null(fixed_a)) {
-    formulas <- curveRcore::build_nls_formulas(
-      model_names          = model_names,
-      response_variable    = response_var,
-      independent_variable = indep_var,
-      fixed_a              = fixed_a,
-      is_log_response      = FALSE
-    )
-  }
-
-  # ── 4. Compute constraints and start lists ── (unchanged)
-  constraints <- compute_model_constraints(
-    data                 = standards,
-    formulas             = formulas,
-    response_variable    = response_var,
-    independent_variable = indep_var,
-    is_log_response      = is_log_response,
-    fixed_a              = fixed_a,
-    verbose              = verbose
-  )
-
-  starts <- generate_start_lists(constraints)
-
-  # ── 5. Fit ensemble ── (unchanged)
-  ensemble_raw <- fit_ensemble_nls(
-    data              = standards,
-    formulas          = formulas,
-    model_constraints = constraints,
-    start_lists       = starts,
-    verbose           = verbose
-  )
+  # ── 3-5. Resolve models, formulas, constraints, starts; fit ensemble ──
+  ce <- .fit_curve_ensemble(standards, response_var, model_names,
+                            is_log_response, is_log_independent, fixed_a,
+                            noise = noise, verbose = verbose)
+  model_names  <- ce$model_names
+  formulas     <- ce$formulas
+  constraints  <- ce$constraints
+  ensemble_raw <- ce$ensemble
 
   # ── 6. AIC ranking — unchanged, always computed ──
   # select_best_aic() is preserved as a pure AIC ranking step.
@@ -190,6 +178,7 @@ fit_calibration_freq <- function(standards,
         model_name           = nm,
         fixed_a              = fixed_a,
         se_response          = sigma_fit,
+        noise                = noise,
         cv_x_max             = cv_x_max,
         is_log_independent = is_log_independent,
         is_log_response = is_log_response,
@@ -291,7 +280,7 @@ fit_calibration_freq <- function(standards,
   aic_scores <- vapply(names(ensemble_raw), function(nm) {
     e <- ensemble_raw[[nm]]
     if (!e$converged) return(NA_real_)
-    tryCatch(stats::AIC(e$fit), error = function(e) NA_real_)
+    if (is.finite(e$aic %||% NA_real_)) e$aic else NA_real_
   }, numeric(1))
 
   eligible_selection <- curveRcore::select_best_eligible(
@@ -352,11 +341,20 @@ fit_calibration_freq <- function(standards,
       std_error = ct[, 2],
       stringsAsFactors = FALSE
     )
-    sigma_resid <- tryCatch(s$sigma, error = function(z) NA_real_)
-    if (is.finite(sigma_resid %||% NA_real_))
+    # With additive + proportional noise the response SD is sigma_add and cv
+    # (pooled terms of the fit group) instead of one sigma_resid; the weighted
+    # fit's residual SE is only a scale factor (~1), so it is not stored.
+    if (is.null(noise)) {
+      sigma_resid <- tryCatch(s$sigma, error = function(z) NA_real_)
+      if (is.finite(sigma_resid %||% NA_real_))
+        params_df <- rbind(params_df, data.frame(
+          term = "sigma_resid", estimate = sigma_resid, std_error = NA_real_,
+          stringsAsFactors = FALSE))
+    } else {
       params_df <- rbind(params_df, data.frame(
-        term = "sigma_resid", estimate = sigma_resid, std_error = NA_real_,
-        stringsAsFactors = FALSE))
+        term = c("sigma_add", "cv"), estimate = c(noise$sigma_add, noise$cv),
+        std_error = NA_real_, stringsAsFactors = FALSE))
+    }
 
     list(
       model_name = e$model_name,
@@ -367,9 +365,9 @@ fit_calibration_freq <- function(standards,
         n_params = length(stats::coef(fit)),
         df_resid = stats::df.residual(fit),
         rss      = sum(stats::residuals(fit)^2),
-        aic      = stats::AIC(fit),
-        bic      = stats::BIC(fit),
-        log_lik  = as.numeric(stats::logLik(fit))
+        aic      = e$aic,
+        bic      = e$bic,
+        log_lik  = e$log_lik
       ),
       raw_fit     = fit,
       grid        = ensemble_grids[[nm]],    # per-model precision grid
@@ -406,6 +404,7 @@ fit_calibration_freq <- function(standards,
         model_name           = best_name,
         fixed_a              = fixed_a,
         se_response          = sigma_fit,
+        noise                = noise,
         cv_x_max             = cv_x_max,
         is_log_independent            = is_log_independent,
         independent_variable = indep_var,
@@ -438,6 +437,8 @@ fit_calibration_freq <- function(standards,
       fixed_a           = fixed_a,
       is_log_response   = is_log_response,
       se_response       = sigma_fit,
+      noise             = noise,
+      response_adjustment = response_adjustment,
       cv_x_max          = cv_x_max,
       pcov_threshold    = pcov_threshold,
       is_log_independent = is_log_independent,
@@ -506,7 +507,10 @@ fit_calibration_freq <- function(standards,
     pcov_threshold     = pcov_threshold,
     decision_cutoff    = decision_cutoff,
     n_interval_draws   = n_interval_draws,
-    interval_seed      = interval_seed   # with calib_draws + sigma_resid, reproduces the intervals
+    interval_seed      = interval_seed,  # with calib_draws + sigma_resid, reproduces the intervals
+    noise_model        = noise_model,
+    noise_params       = if (!is.null(noise)) noise_params else NULL,
+    response_offset    = response_adjustment$offset %||% 0
   )
 
   cr <- curveRcore::new_calibration_result(
