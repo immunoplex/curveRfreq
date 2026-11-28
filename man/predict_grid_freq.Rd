@@ -10,6 +10,7 @@ predict_grid_freq(
   model_name,
   fixed_a = NULL,
   se_response = 0,
+  noise = NULL,
   cv_x_max = 150,
   pcov_threshold = 20,
   is_log_independent = TRUE,
@@ -34,6 +35,12 @@ before gradient computation.}
 \item{se_response}{Numeric. Residual SE of the response on the fitting
 scale. Typically \code{summary(fit)$sigma}. Default 0 (parameter uncertainty
 only).}
+
+\item{noise}{List or NULL. The additive + proportional noise terms
+(\code{noise_model = "add_prop"}, \code{sigma_add}, \code{cv}, \code{is_log_response}). When
+given, the response SD at each grid point is
+\code{\link[curveRcore:noise_sd]{curveRcore::noise_sd()}} at its predicted response and \code{se_response} is
+ignored. NULL (default) uses \code{se_response}.}
 
 \item{cv_x_max}{Numeric. Hard cap for \code{pcov} and \code{pcov_rmse} (\%). Values
 above this are clamped. Default 150.}

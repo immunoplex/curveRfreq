@@ -25,6 +25,11 @@
 #' @param se_response Numeric. Residual SE of the response on the fitting
 #'   scale. Typically `summary(fit)$sigma`. Default 0 (parameter uncertainty
 #'   only).
+#' @param noise List or NULL. The additive + proportional noise terms
+#'   (`noise_model = "add_prop"`, `sigma_add`, `cv`, `is_log_response`). When
+#'   given, the response SD at each grid point is
+#'   [curveRcore::noise_sd()] at its predicted response and `se_response` is
+#'   ignored. NULL (default) uses `se_response`.
 #' @param cv_x_max Numeric. Hard cap for `pcov` and `pcov_rmse` (%). Values
 #'   above this are clamped. Default 150.
 #' @param pcov_threshold Numeric. Precision threshold (%) used to set
@@ -70,6 +75,7 @@ predict_grid_freq <- function(grid,
                               model_name,
                               fixed_a            = NULL,
                               se_response        = 0,
+                              noise              = NULL,
                               cv_x_max           = 150,
                               pcov_threshold     = 20,
                               is_log_independent = TRUE,
@@ -170,8 +176,11 @@ predict_grid_freq <- function(grid,
     } else NA_real_
 
     # Observation-noise component: (dx/dy)^2 * sigma_y^2
-    var_y <- if (is.finite(grad_y) && se_response > 0) {
-      (grad_y^2) * (se_response^2)
+    se_y_i <- if (is.null(noise)) se_response else
+      curveRcore::noise_sd(y_i, "add_prop", sigma_add = noise$sigma_add,
+                           cv = noise$cv, is_log_response = noise$is_log_response)
+    var_y <- if (is.finite(grad_y) && is.finite(se_y_i) && se_y_i > 0) {
+      (grad_y^2) * (se_y_i^2)
     } else 0
 
     var_total <- if (is.finite(var_par)) var_par + var_y else NA_real_

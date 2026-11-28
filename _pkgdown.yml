@@ -52,6 +52,13 @@ reference:
   - fit_ensemble_nls
   - generate_start_lists
 
+- title: Noise Model
+  desc: Additive + proportional response noise (noise_model = "add_prop"), pooled across the curves of a fit group.
+  contents:
+  - estimate_group_noise
+  - blank_noise_floor
+  - ensemble_ic
+
 - title: Model Selection
   desc: AIC-based ranking and best-parameter extraction. select_best_aic() is a pure
     ranking step; eligibility gating is handled upstream by curveRcore::select_best_eligible().

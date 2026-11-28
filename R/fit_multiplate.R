@@ -55,6 +55,17 @@
 #'   [fit_calibration_freq()].
 #' @param interval_seed Integer or NULL. When set, curve `i` uses
 #'   `interval_seed + i`, so curves get distinct but reproducible streams.
+#' @param noise_model Character. `"constant"` (default) or `"add_prop"`; see
+#'   [fit_calibration_freq()]. With `"add_prop"`, `sigma_add` and `cv` are
+#'   pooled across all fitted curves by [estimate_group_noise()] (unless
+#'   `noise_params` is given) and every curve is fitted with them.
+#' @param noise_params List `sigma_add`, `cv` or NULL (estimate).
+#' @param sigma_add_floor Numeric or NULL. Lower bound for the pooled
+#'   `sigma_add` (raw response units), usually [blank_noise_floor()] of the
+#'   group's raw blank wells. Passed to [estimate_group_noise()]; recorded in
+#'   `meta$noise_params`. NULL (default): no floor.
+#' @param response_adjustment List from [curveRcore::compute_response_adjustment()]
+#'   for the whole fit group, or NULL; passed to every curve.
 #' @param verbose Logical.
 #'
 #' @return A `calibration_result_multiplate` object (from curveRcore).
@@ -79,9 +90,14 @@ fit_calibration_freq_multiplate <- function(standards,
                                             decision_cutoff = NULL,
                                             n_interval_draws = 1000L,
                                             interval_seed = NULL,
+                                            noise_model = "constant",
+                                            noise_params = NULL,
+                                            response_adjustment = NULL,
+                                            sigma_add_floor = NULL,
                                             verbose = FALSE) {
 
   on_error <- match.arg(on_error)
+  noise_model <- curveRcore::check_noise_model(noise_model)
 
   # ── Validate inputs ──
   if (!("curve_id" %in% names(standards)))
@@ -141,6 +157,15 @@ fit_calibration_freq_multiplate <- function(standards,
     NULL
   }
 
+  # ── Pooled noise terms (additive + proportional) ──
+  if (noise_model == "add_prop" && is.null(noise_params)) {
+    if (verbose) message("Estimating pooled sigma_add and cv across ", n, " curves")
+    noise_params <- estimate_group_noise(
+      std_splits[as.character(all_cids)], response_var, model_names,
+      is_log_response, is_log_independent, fixed_a,
+      sigma_add_floor = sigma_add_floor, verbose = verbose)
+  }
+
   # ── Fit each curve ──
   plates      <- vector("list", n)
   plate_names <- as.character(all_cids)
@@ -188,6 +213,9 @@ fit_calibration_freq_multiplate <- function(standards,
           decision_cutoff    = decision_cutoff,
           n_interval_draws   = n_interval_draws,
           interval_seed      = if (is.null(interval_seed)) NULL else interval_seed + i,
+          noise_model        = noise_model,
+          noise_params       = noise_params,
+          response_adjustment = response_adjustment,
           verbose            = verbose
         ),
         warning = function(w) {
@@ -220,6 +248,10 @@ fit_calibration_freq_multiplate <- function(standards,
     decision_cutoff    = decision_cutoff,
     n_interval_draws   = n_interval_draws,
     interval_seed      = interval_seed,
+    noise_model        = noise_model,
+    noise_params       = if (noise_model == "add_prop") noise_params else NULL,
+    response_offset    = response_adjustment$offset %||% 0,
+    response_adjustment = response_adjustment,
     timestamp          = Sys.time()
   )
 

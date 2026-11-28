@@ -24,6 +24,10 @@ fit_calibration_freq_multiplate(
   decision_cutoff = NULL,
   n_interval_draws = 1000L,
   interval_seed = NULL,
+  noise_model = "constant",
+  noise_params = NULL,
+  response_adjustment = NULL,
+  sigma_add_floor = NULL,
   verbose = FALSE
 )
 }
@@ -78,6 +82,21 @@ are fitted. Default NULL fits all found in \code{standards}.}
 
 \item{interval_seed}{Integer or NULL. When set, curve \code{i} uses
 \code{interval_seed + i}, so curves get distinct but reproducible streams.}
+
+\item{noise_model}{Character. \code{"constant"} (default) or \code{"add_prop"}; see
+\code{\link[=fit_calibration_freq]{fit_calibration_freq()}}. With \code{"add_prop"}, \code{sigma_add} and \code{cv} are
+pooled across all fitted curves by \code{\link[=estimate_group_noise]{estimate_group_noise()}} (unless
+\code{noise_params} is given) and every curve is fitted with them.}
+
+\item{noise_params}{List \code{sigma_add}, \code{cv} or NULL (estimate).}
+
+\item{response_adjustment}{List from \code{\link[curveRcore:compute_response_adjustment]{curveRcore::compute_response_adjustment()}}
+for the whole fit group, or NULL; passed to every curve.}
+
+\item{sigma_add_floor}{Numeric or NULL. Lower bound for the pooled
+\code{sigma_add} (raw response units), usually \code{\link[=blank_noise_floor]{blank_noise_floor()}} of the
+group's raw blank wells. Passed to \code{\link[=estimate_group_noise]{estimate_group_noise()}}; recorded in
+\code{meta$noise_params}. NULL (default): no floor.}
 
 \item{verbose}{Logical.}
 }
