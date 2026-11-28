@@ -18,7 +18,9 @@ blank_noise_floor(
   curve_col = "curve_id",
   include_col = "included",
   well_col = "well",
-  min_df = 3L
+  standards = NULL,
+  std_response_var = response_var,
+  min_pairs = 5L
 )
 ```
 
@@ -50,20 +52,38 @@ blank_noise_floor(
   Character or NULL. Rows repeated for the same (curve, well) are
   counted once. Default `"well"` (ignored if absent).
 
-- min_df:
+- standards:
 
-  Integer. Fewest pooled degrees of freedom for a floor. Default 3;
-  fewer gives `floor = NA`.
+  Data frame or NULL. The standards on the same RAW scale, with
+  `curve_col` (and `include_col` if present). When given, blanks at or
+  above their plate's lowest included standard are left out.
+
+- std_response_var:
+
+  Character. Response column of `standards`. Default `response_var`.
+
+- min_pairs:
+
+  Integer. Fewest within-plate blank pairs for a floor. Default 5; fewer
+  gives `floor = NA`.
 
 ## Value
 
-List `floor` (raw units; NA when not estimable), `blank_sd`, `df`,
-`n_blanks`, `n_curves`, `k`.
+List `floor` (raw units; NA when not estimable), `blank_sd`, `n_pairs`,
+`n_blanks` (used), `n_excluded` (blanks at or above the lowest
+standard), `n_curves`, `k`.
 
 ## Details
 
-The spread is the pooled **within-curve** SD (plate-to-plate shifts of
-the blank level do not count):
-`sqrt(sum_p sum_i (x_pi - mean_p)^2 / sum_p (n_p - 1))`. Blank
-subtraction and the response offset shift the blanks but do not change
-this SD.
+**Which blanks count.** A blank well that reads at or above the lowest
+included standard of its plate cannot be background (on ELISA project
+118 most "blank" wells of two studies carried signal up to 2 OD); with
+`standards` given, such wells are left out.
+
+**Spread.** The median of the absolute differences between blanks of the
+same plate, scaled to an SD
+(`median |x_i - x_j| / (sqrt(2) * qnorm(0.75))`). It is within-plate
+(plate-to-plate shifts of the blank level do not count) and robust: with
+two blanks per plate, one bad well spoils only its own plate's
+difference, not the pooled value. Blank subtraction and the response
+offset shift the blanks but do not change this spread.

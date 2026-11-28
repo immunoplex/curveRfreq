@@ -17,7 +17,7 @@ acts when the standards alone would put sigma_add below it."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,7 +40,7 @@ acts when the standards alone would put sigma_add below it."><meta property="og:
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Floor for the Additive Noise Term from the Blank Wells</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.6.0/R/noise_model.R" class="external-link"><code>R/noise_model.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/noise_model.R" class="external-link"><code>R/noise_model.R</code></a></small>
       <div class="d-none name"><code>blank_noise_floor.Rd</code></div>
     </div>
 
@@ -62,7 +62,9 @@ acts when the standards alone would put <code>sigma_add</code> below it.</p>
 <span>  curve_col <span class="op">=</span> <span class="st">"curve_id"</span>,</span>
 <span>  include_col <span class="op">=</span> <span class="st">"included"</span>,</span>
 <span>  well_col <span class="op">=</span> <span class="st">"well"</span>,</span>
-<span>  min_df <span class="op">=</span> <span class="fl">3L</span></span>
+<span>  standards <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  std_response_var <span class="op">=</span> <span class="va">response_var</span>,</span>
+<span>  min_pairs <span class="op">=</span> <span class="fl">5L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -96,22 +98,40 @@ acts when the standards alone would put <code>sigma_add</code> below it.</p>
 (curve, well) are counted once. Default <code>"well"</code> (ignored if absent).</p></dd>
 
 
-<dt id="arg-min-df">min_df<a class="anchor" aria-label="anchor" href="#arg-min-df"></a></dt>
-<dd><p>Integer. Fewest pooled degrees of freedom for a floor.
-Default 3; fewer gives <code>floor = NA</code>.</p></dd>
+<dt id="arg-standards">standards<a class="anchor" aria-label="anchor" href="#arg-standards"></a></dt>
+<dd><p>Data frame or NULL. The standards on the same RAW scale,
+with <code>curve_col</code> (and <code>include_col</code> if present). When given, blanks at or
+above their plate's lowest included standard are left out.</p></dd>
+
+
+<dt id="arg-std-response-var">std_response_var<a class="anchor" aria-label="anchor" href="#arg-std-response-var"></a></dt>
+<dd><p>Character. Response column of <code>standards</code>.
+Default <code>response_var</code>.</p></dd>
+
+
+<dt id="arg-min-pairs">min_pairs<a class="anchor" aria-label="anchor" href="#arg-min-pairs"></a></dt>
+<dd><p>Integer. Fewest within-plate blank pairs for a floor.
+Default 5; fewer gives <code>floor = NA</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>List <code>floor</code> (raw units; NA when not estimable), <code>blank_sd</code>, <code>df</code>,
-<code>n_blanks</code>, <code>n_curves</code>, <code>k</code>.</p>
+    <p>List <code>floor</code> (raw units; NA when not estimable), <code>blank_sd</code>,
+<code>n_pairs</code>, <code>n_blanks</code> (used), <code>n_excluded</code> (blanks at or above the lowest
+standard), <code>n_curves</code>, <code>k</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The spread is the pooled <strong>within-curve</strong> SD (plate-to-plate shifts of the
-blank level do not count): <code>sqrt(sum_p sum_i (x_pi - mean_p)^2 / sum_p (n_p - 1))</code>.
-Blank subtraction and the response offset shift the blanks but do not change
-this SD.</p>
+    <p><strong>Which blanks count.</strong> A blank well that reads at or above the lowest
+included standard of its plate cannot be background (on ELISA project 118
+most "blank" wells of two studies carried signal up to 2 OD); with
+<code>standards</code> given, such wells are left out.</p>
+<p><strong>Spread.</strong> The median of the absolute differences between blanks of the same
+plate, scaled to an SD (<code>median |x_i - x_j| / (sqrt(2) * qnorm(0.75))</code>). It is
+within-plate (plate-to-plate shifts of the blank level do not count) and
+robust: with two blanks per plate, one bad well spoils only its own plate's
+difference, not the pooled value. Blank subtraction and the response offset
+shift the blanks but do not change this spread.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

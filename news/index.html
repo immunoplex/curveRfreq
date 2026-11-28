@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,21 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.6.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.1" id="curverfreq-061">curveRfreq 0.6.1<a class="anchor" aria-label="anchor" href="#curverfreq-061"></a></h2>
+<p>Found by the ELISA project 118 refit with 0.6.0: on real absorbance data the pooled noise terms could be far too large.</p>
+<ul><li>
+<strong>Robust blank floor.</strong> <code><a href="../reference/blank_noise_floor.html">blank_noise_floor()</a></code> estimated the blank spread with a plain pooled SD, so one bad blank per plate set it (project 118: <code>sigma_add</code> raised from 0.06 to 0.26 OD, no usable range left). It now
+<ul><li>uses the median of the within-plate pairwise differences, scaled to an SD;</li>
+<li>leaves out blank wells at or above their plate’s lowest included standard, when <code>standards</code> is given (they carry signal and cannot be background);</li>
+<li>needs at least <code>min_pairs</code> (5) blank pairs, otherwise gives no floor. <code>min_df</code> is replaced by <code>min_pairs</code>; the result reports <code>n_pairs</code> and <code>n_excluded</code>.</li>
+</ul></li>
+<li>
+<strong>Outlying standards no longer set the noise terms.</strong> <code><a href="../reference/estimate_group_noise.html">estimate_group_noise()</a></code> leaves residuals beyond <code>trim_z</code> (3.5) noise SDs out of the noise fit and rescales for the truncation, so clean Gaussian data are unchanged. On project 118 (<code>ELISAdup_*</code>) 8-13 of ~700 residuals had doubled <code>cv</code> (0.18-0.25); it is now 0.085-0.088, in line with the Bayesian fit, and the usable plates rise from 0-7 to 37 of 38. <code>noise_params</code> records <code>n_trimmed</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="curverfreq-060">curveRfreq 0.6.0<a class="anchor" aria-label="anchor" href="#curverfreq-060"></a></h2>
 <p>Origin: ELISA project 118 (absorbance). With constant noise the usable range depends on the response scale: on log10 the low end is over-trusted (LLOQ too optimistic, ULOQ too low); on the raw scale the low end is under-weighted (LLOQ rises; “losing the low responses”).</p>

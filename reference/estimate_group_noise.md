@@ -23,6 +23,7 @@ estimate_group_noise(
   max_iter = 5L,
   tol = 0.05,
   sigma_add_floor = NULL,
+  trim_z = 3.5,
   verbose = FALSE
 )
 ```
@@ -63,6 +64,11 @@ estimate_group_noise(
   acts when the standards alone would put `sigma_add` below it. NULL
   (default): no floor.
 
+- trim_z:
+
+  Numeric. Residuals beyond this many noise SDs are left out of the
+  noise fit (see Outliers). Default 3.5; `Inf` or NULL keeps all.
+
 - verbose:
 
   Logical.
@@ -70,6 +76,18 @@ estimate_group_noise(
 ## Value
 
 List `sigma_add` (raw response units), `cv` (fraction), `iterations`,
-`converged`, `n_resid`, `n_plates`, `sigma_add_floor` (NA when none),
+`converged`, `n_resid`, `n_plates`, `n_trimmed` (residuals left out of
+the last round's noise fit), `trim_z`, `sigma_add_floor` (NA when none),
 `floor_applied` (TRUE when the floor replaced the estimate) and
 `sigma_add_unfloored` (the estimate from the standards alone).
+
+## Details
+
+**Outliers.** The noise terms describe the scatter of a typical reading,
+so outlying standards must not set them: a few wells far off the curve
+would otherwise inflate `cv` (on ELISA project 118, 8 of ~700 residuals
+doubled it). Residuals beyond `trim_z` noise SDs are left out of the
+noise fit, repeated until the kept set no longer changes, and the
+estimate is rescaled by the SD of a normal truncated at `trim_z`, so
+clean Gaussian data give the same answer as without trimming. The curve
+fits themselves are unchanged.

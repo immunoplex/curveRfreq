@@ -19,7 +19,7 @@ curve parameters (factor N / (N - P) on both terms' variances)."><meta property=
 
     <a class="navbar-brand me-2" href="../index.html">curveRfreq</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@ curve parameters (factor N / (N - P) on both terms' variances)."><meta property=
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Estimate Pooled Additive + Proportional Noise for a Fit Group</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/v0.6.0/R/noise_model.R" class="external-link"><code>R/noise_model.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRfreq/blob/main/R/noise_model.R" class="external-link"><code>R/noise_model.R</code></a></small>
       <div class="d-none name"><code>estimate_group_noise.Rd</code></div>
     </div>
 
@@ -68,6 +68,7 @@ curve parameters (factor <code>N / (N - P)</code> on both terms' variances).</p>
 <span>  max_iter <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  sigma_add_floor <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  trim_z <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -105,6 +106,11 @@ so the weights use the bounded value; it only acts when the standards
 alone would put <code>sigma_add</code> below it. NULL (default): no floor.</p></dd>
 
 
+<dt id="arg-trim-z">trim_z<a class="anchor" aria-label="anchor" href="#arg-trim-z"></a></dt>
+<dd><p>Numeric. Residuals beyond this many noise SDs are left out of
+the noise fit (see Outliers). Default 3.5; <code>Inf</code> or NULL keeps all.</p></dd>
+
+
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical.</p></dd>
 
@@ -112,9 +118,20 @@ alone would put <code>sigma_add</code> below it. NULL (default): no floor.</p></
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>List <code>sigma_add</code> (raw response units), <code>cv</code> (fraction),
-<code>iterations</code>, <code>converged</code>, <code>n_resid</code>, <code>n_plates</code>, <code>sigma_add_floor</code> (NA
+<code>iterations</code>, <code>converged</code>, <code>n_resid</code>, <code>n_plates</code>, <code>n_trimmed</code> (residuals
+left out of the last round's noise fit), <code>trim_z</code>, <code>sigma_add_floor</code> (NA
 when none), <code>floor_applied</code> (TRUE when the floor replaced the estimate)
 and <code>sigma_add_unfloored</code> (the estimate from the standards alone).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><strong>Outliers.</strong> The noise terms describe the scatter of a typical reading, so
+outlying standards must not set them: a few wells far off the curve would
+otherwise inflate <code>cv</code> (on ELISA project 118, 8 of ~700 residuals doubled
+it). Residuals beyond <code>trim_z</code> noise SDs are left out of the noise fit,
+repeated until the kept set no longer changes, and the estimate is rescaled
+by the SD of a normal truncated at <code>trim_z</code>, so clean Gaussian data give the
+same answer as without trimming. The curve fits themselves are unchanged.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
