@@ -41,7 +41,7 @@ optimistic, ULOQ too low); on the raw scale the low end is under-weighted
   of a floor at 1e-6. `meta$response_offset` records the offset.
 * `predict_grid_freq()` and `predict_samples_freq()` gain `noise`.
 * Constant noise reproduces 0.5.2 (reference test unchanged).
-* Requires curveRcore 0.8.0 (development version 0.7.1.9000).
+* Requires curveRcore 0.8.0.
 
 # curveRfreq 0.5.2
 

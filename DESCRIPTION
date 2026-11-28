@@ -17,8 +17,8 @@ Description: Fits an ensemble of nonlinear least-squares (NLS)
 URL: https://github.com/immunoplex/curveRfreq,
         https://immunoplex.github.io/curveRfreq/
 BugReports: https://github.com/immunoplex/curveRfreq/issues
-Remotes: immunoplex/curveRcore@response-offset-noise-model
-Imports: curveRcore (>= 0.7.1.9000), minpack.lm, stats, withr
+Remotes: immunoplex/curveRcore
+Imports: curveRcore (>= 0.8.0), minpack.lm, stats, withr
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, ggplot2
 License: AGPL (>= 3)
 Encoding: UTF-8
