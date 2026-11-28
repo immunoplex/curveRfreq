@@ -11,7 +11,9 @@ blank_noise_floor(
   curve_col = "curve_id",
   include_col = "included",
   well_col = "well",
-  min_df = 3L
+  standards = NULL,
+  std_response_var = response_var,
+  min_pairs = 5L
 )
 }
 \arguments{
@@ -29,12 +31,20 @@ blank_noise_floor(
 \item{well_col}{Character or NULL. Rows repeated for the same
 (curve, well) are counted once. Default \code{"well"} (ignored if absent).}
 
-\item{min_df}{Integer. Fewest pooled degrees of freedom for a floor.
-Default 3; fewer gives \code{floor = NA}.}
+\item{standards}{Data frame or NULL. The standards on the same RAW scale,
+with \code{curve_col} (and \code{include_col} if present). When given, blanks at or
+above their plate's lowest included standard are left out.}
+
+\item{std_response_var}{Character. Response column of \code{standards}.
+Default \code{response_var}.}
+
+\item{min_pairs}{Integer. Fewest within-plate blank pairs for a floor.
+Default 5; fewer gives \code{floor = NA}.}
 }
 \value{
-List \code{floor} (raw units; NA when not estimable), \code{blank_sd}, \code{df},
-\code{n_blanks}, \code{n_curves}, \code{k}.
+List \code{floor} (raw units; NA when not estimable), \code{blank_sd},
+\code{n_pairs}, \code{n_blanks} (used), \code{n_excluded} (blanks at or above the lowest
+standard), \code{n_curves}, \code{k}.
 }
 \description{
 \code{sigma_add} is learned mainly from the lowest standards and can collapse
@@ -45,8 +55,15 @@ is a safe lower bound. The blanks are not part of the fit: the floor only
 acts when the standards alone would put \code{sigma_add} below it.
 }
 \details{
-The spread is the pooled \strong{within-curve} SD (plate-to-plate shifts of the
-blank level do not count): \verb{sqrt(sum_p sum_i (x_pi - mean_p)^2 / sum_p (n_p - 1))}.
-Blank subtraction and the response offset shift the blanks but do not change
-this SD.
+\strong{Which blanks count.} A blank well that reads at or above the lowest
+included standard of its plate cannot be background (on ELISA project 118
+most "blank" wells of two studies carried signal up to 2 OD); with
+\code{standards} given, such wells are left out.
+
+\strong{Spread.} The median of the absolute differences between blanks of the same
+plate, scaled to an SD (\verb{median |x_i - x_j| / (sqrt(2) * qnorm(0.75))}). It is
+within-plate (plate-to-plate shifts of the blank level do not count) and
+robust: with two blanks per plate, one bad well spoils only its own plate's
+difference, not the pooled value. Blank subtraction and the response offset
+shift the blanks but do not change this spread.
 }

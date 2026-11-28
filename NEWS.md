@@ -1,3 +1,24 @@
+# curveRfreq 0.6.1
+
+Found by the ELISA project 118 refit with 0.6.0: on real absorbance data the
+pooled noise terms could be far too large.
+
+* **Robust blank floor.** `blank_noise_floor()` estimated the blank spread with a
+  plain pooled SD, so one bad blank per plate set it (project 118: `sigma_add`
+  raised from 0.06 to 0.26 OD, no usable range left). It now
+  * uses the median of the within-plate pairwise differences, scaled to an SD;
+  * leaves out blank wells at or above their plate's lowest included standard,
+    when `standards` is given (they carry signal and cannot be background);
+  * needs at least `min_pairs` (5) blank pairs, otherwise gives no floor.
+  `min_df` is replaced by `min_pairs`; the result reports `n_pairs` and
+  `n_excluded`.
+* **Outlying standards no longer set the noise terms.** `estimate_group_noise()`
+  leaves residuals beyond `trim_z` (3.5) noise SDs out of the noise fit and
+  rescales for the truncation, so clean Gaussian data are unchanged. On
+  project 118 (`ELISAdup_*`) 8-13 of ~700 residuals had doubled `cv` (0.18-0.25);
+  it is now 0.085-0.088, in line with the Bayesian fit, and the usable plates
+  rise from 0-7 to 37 of 38. `noise_params` records `n_trimmed`.
+
 # curveRfreq 0.6.0
 
 Origin: ELISA project 118 (absorbance). With constant noise the usable range

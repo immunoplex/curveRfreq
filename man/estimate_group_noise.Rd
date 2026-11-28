@@ -14,6 +14,7 @@ estimate_group_noise(
   max_iter = 5L,
   tol = 0.05,
   sigma_add_floor = NULL,
+  trim_z = 3.5,
   verbose = FALSE
 )
 }
@@ -37,11 +38,15 @@ response units), e.g. from \code{\link[=blank_noise_floor]{blank_noise_floor()}}
 so the weights use the bounded value; it only acts when the standards
 alone would put \code{sigma_add} below it. NULL (default): no floor.}
 
+\item{trim_z}{Numeric. Residuals beyond this many noise SDs are left out of
+the noise fit (see Outliers). Default 3.5; \code{Inf} or NULL keeps all.}
+
 \item{verbose}{Logical.}
 }
 \value{
 List \code{sigma_add} (raw response units), \code{cv} (fraction),
-\code{iterations}, \code{converged}, \code{n_resid}, \code{n_plates}, \code{sigma_add_floor} (NA
+\code{iterations}, \code{converged}, \code{n_resid}, \code{n_plates}, \code{n_trimmed} (residuals
+left out of the last round's noise fit), \code{trim_z}, \code{sigma_add_floor} (NA
 when none), \code{floor_applied} (TRUE when the floor replaced the estimate)
 and \code{sigma_add_unfloored} (the estimate from the standards alone).
 }
@@ -53,4 +58,13 @@ the noise terms to the residuals of each plate's AIC-best model. The first
 round is weighted by a mostly proportional guess (\code{cv} = 0.10, \code{sigma_add} =
 1\% of the raw response range). The ML variance is corrected for the fitted
 curve parameters (factor \code{N / (N - P)} on both terms' variances).
+}
+\details{
+\strong{Outliers.} The noise terms describe the scatter of a typical reading, so
+outlying standards must not set them: a few wells far off the curve would
+otherwise inflate \code{cv} (on ELISA project 118, 8 of ~700 residuals doubled
+it). Residuals beyond \code{trim_z} noise SDs are left out of the noise fit,
+repeated until the kept set no longer changes, and the estimate is rescaled
+by the SD of a normal truncated at \code{trim_z}, so clean Gaussian data give the
+same answer as without trimming. The curve fits themselves are unchanged.
 }
