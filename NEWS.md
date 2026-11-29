@@ -1,3 +1,10 @@
+# curveRfreq 0.6.2
+
+* Requires curveRcore >= 0.9.0, which adds hook (prozone) detection and
+  masking (`preprocess_standards(hook_handling = "mask")`). Masking happens
+  upstream of the fit, so the engine receives the masked standards and needs no
+  logic change. Existing calls (`hook_handling` unset) behave as before.
+
 # curveRfreq 0.6.1
 
 Found by the ELISA project 118 refit with 0.6.0: on real absorbance data the
